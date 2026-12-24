@@ -4,7 +4,8 @@
 - [x] Lebensläufe und Quartett-Werte aus dem DFB-Datencenter
 - [x] Wappen eingebaut (`bilder/wappen.png`)
 - [x] Maskottchen eingebaut (`bilder/maskottchen.png`), auch als Figur in den Lernspielen
-- [ ] Spielerfotos ablegen, Dateinamen siehe `bilder/spieler/LISTE.csv`
+- [x] Fotos von 30 VfB-Spielern eingebaut
+- [ ] Fotos: Lazar Jovanovic, Tim van der Leij und die anderen Vereine, Dateinamen siehe `bilder/spieler/LISTE.csv`
 - [ ] Auf den Home-Server bringen, Zugangsschutz einrichten, auf dem iPad testen
 - [x] Privates GitHub-Repo angelegt (Konrad)
 - [ ] Rückmeldungen aus dem Test einarbeiten

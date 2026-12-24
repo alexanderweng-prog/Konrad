@@ -6,9 +6,9 @@ liga({
   // tid = Vereinsnummer bei OpenLigaDB, tab = Punkte, Tore, Gegentore nach dem 14. Spieltag
   vereine: [
     { id: 'vfb', tid: 16, name: 'Stuttgart', farben: ['#ffffff', '#e2001a'], tab: [17, 22, 25],
-      T: '1 Fabian Bredlow 020395|21 Stefan Drljaca 200499|33 Marius Funk 010196|41 Dennis Seimen 011205',
+      T: '1 Fabian Bredlow 020395|46 Stefan Drljaca 200499|33 Marius Funk 010196|41 Dennis Seimen 011205',
       A: '2 Ameen Al-Dakhil 060302|3 Ramon Hendriks 180701|4 Josha Vagnoman 111200|7 Maximilian Mittelstädt 180397|14 Luca Jaquez 020603|20 Leonidas Stergiou 030302|22 Lorenz Assignon 220600|23 Dan-Axel Zagadou 030699|24 Jeff Chabot 120298|37 Maximilian Herwerth 090206',
-      M: '6 Angelo Stiller 040401|10 Chris Führich 090198|11 Bilal El Khannouss 100504|16 Atakan Karazor 131096|17 Justin Diehl 271104|21 Grischa Prömel 090195|28 Nikolas Nartey 220200|29 Finn Jeltsch 170706|43 Jarzinho Ataide Malanga 100706|45 Lazar Jovanovic 301106|47 Yanik Noah Spalt 030907',
+      M: '6 Angelo Stiller 040401|10 Chris Führich 090198|11 Bilal El Khannouss 100504|16 Atakan Karazor 131096|31 Justin Diehl 271104|21 Grischa Prömel 090195|28 Nikolas Nartey 220200|29 Finn Jeltsch 170706|43 Jarzinho Ataide Malanga 100706|45 Lazar Jovanovic 301106|47 Yanik Noah Spalt 030907',
       S: '8 Tiago Tomás 160602|9 Tim van der Leij 060306|9 Ermedin Demirovic 250398|17 Dženan Pejčinović 150205|18 Jamie Leweling 260201|26 Deniz Undav 190796|44 Leo Sauer 161205' },
     { id: 'lev', tid: 6, name: 'Leverkusen', farben: ['#e32221', '#111111'], tab: [31, 36, 20],
       T: '1 Mark Flekken 130693|28 Janis Blaswich 020591|36 Niklas Lomb 280793',
