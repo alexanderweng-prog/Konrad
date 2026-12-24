@@ -1,0 +1,19 @@
+# Start: docker compose up -d
+# Neue Bilder und Änderungen sind sofort da, ohne Neustart.
+name: vfb-app
+services:
+  web:
+    image: nginxinc/nginx-unprivileged:stable-alpine
+    container_name: vfb-app
+    restart: unless-stopped
+    ports: ["127.0.0.1:8097:8080"] # nur lokal, nach außen geht es über den Tunnel
+    volumes:
+      - ./index.html:/usr/share/nginx/html/index.html:ro
+      - ./style.css:/usr/share/nginx/html/style.css:ro
+      - ./sw.js:/usr/share/nginx/html/sw.js:ro
+      - ./manifest.json:/usr/share/nginx/html/manifest.json:ro
+      - ./js:/usr/share/nginx/html/js:ro
+      - ./daten:/usr/share/nginx/html/daten:ro
+      - ./inhalt:/usr/share/nginx/html/inhalt:ro
+      - ./bilder:/usr/share/nginx/html/bilder:ro
+    security_opt: ["no-new-privileges:true"]

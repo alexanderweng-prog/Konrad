@@ -1,0 +1,2 @@
+{ "name": "Anpfiff", "short_name": "Anpfiff", "lang": "de", "start_url": "./", "scope": "./", "display": "standalone", "orientation": "landscape", "background_color": "#ffffff", "theme_color": "#e2001a",
+  "icons": [{ "src": "bilder/icon.png", "sizes": "512x512", "type": "image/png" }] }
