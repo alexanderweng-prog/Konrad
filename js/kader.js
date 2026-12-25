@@ -101,7 +101,8 @@ function plakette(c, s, x, y, r, rand = '#fff', name = false) {
   if (name) {
     c.font = `700 24px ${SCHRIFT}`;
     const b = c.measureText(nachname(s)).width + 24;
-    c.fillStyle = '#1b1d24'; c.fillRect(x - b / 2, y + r + 2, b, 34); schreibe(c, nachname(s), x, y + r + 20, 24);
+    const m = klemme(x, b / 2 + 4, B - b / 2 - 4); // lange Namen bleiben im Bild
+    c.fillStyle = '#1b1d24'; c.fillRect(m - b / 2, y + r + 2, b, 34); schreibe(c, nachname(s), m, y + r + 20, 24);
   }
 }
 /** Gemischte VfB-Spieler für die gewünschten Positionen, z. B. 'MS'. */

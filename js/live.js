@@ -2,7 +2,7 @@
 // Liga live: Tabelle, Ergebnisse und Tore von OpenLigaDB (kostenlos, ohne Anmeldung)
 
 const alleVereine = () => ligen[0].vereine;
-const GEGNER = alleVereine().filter(v => v.id !== 'vfb').map(v => ({ name: v.name, trikot: v.farben[0], hose: v.farben[1], haut: eins(['#f0c39a', '#c98f62', '#8a5a3a']) }));
+const GEGNER = alleVereine().filter(v => v.id !== 'vfb').map(v => ({ verein: v, name: v.name, trikot: v.farben[0], hose: v.farben[1], haut: eins(['#f0c39a', '#c98f62', '#8a5a3a']) }));
 
 const API = 'https://api.openligadb.de/', VFB_ID = 16;
 const saison = () => { const d = new Date(); return d.getFullYear() - (d.getMonth() < 6 ? 1 : 0); };

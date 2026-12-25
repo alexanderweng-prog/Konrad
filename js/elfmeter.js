@@ -8,9 +8,15 @@ spiele.elfmeter = {
     const TOR = { l: 190, r: 810, o: 130, u: 405 }, PUNKT = [500, 575];
     const RUNDEN = ['Achtelfinale', 'Viertelfinale', 'Halbfinale', 'Finale'];
     const BANNER = ['Auf gehts, VfB', 'Cannstatter Kurve', 'Weiß und Rot', 'Seit 1893'];
-    let runde = 0, gegnerListe = mische(GEGNER), gegner, wir, die, phase, uhr, ziel, ring, keeper, flug, meldung, ecken = [], schuetzen, tormann, stopp = null;
+    let runde = 0, gegnerListe = mische(GEGNER), gegner, wir, die, phase, uhr, ziel, ring, keeper, flug, meldung, ecken = [], schuetzen, tormann, gegnerTor, gegnerSchuetzen, stopp = null;
 
-    const neueRunde = () => { gegner = gegnerListe[runde % gegnerListe.length]; wir = []; die = []; bereit('schiessen'); };
+    const neueRunde = () => {
+      gegner = gegnerListe[runde % gegnerListe.length];
+      gegnerTor = gegner.verein.spieler.find(s => s.pos === 'T' && s.nr === 1) || gegner.verein.spieler.find(s => s.pos === 'T');
+      gegnerSchuetzen = mische(gegner.verein.spieler.filter(s => 'MS'.includes(s.pos)));
+      wir = []; die = [];
+      bereit('schiessen');
+    };
     const bereit = p => {
       phase = p; uhr = 0; ziel = null; flug = null; meldung = '';
       keeper = { x: 500, y: 405, dreh: 0, nach: null };
@@ -71,7 +77,7 @@ spiele.elfmeter = {
       const knopf = (s, art) => `<button class="stk" data-art="${art}" data-wahl="${s.id}">${portrait(s)}<b>${sicher(nachname(s))}</b></button>`;
       buehne.innerHTML = `<div class="seite aufstellen"><div class="anpfiff"><h3>Wer schießt für den VfB?</h3><button class="k rot" id="los">Anpfiff</button></div>
         <div class="sticker"><button class="stk" data-art="schuetze" data-wahl="alle"><div class="foto alle">Alle</div><b>Im Wechsel</b></button>${feld.map(s => knopf(s, 'schuetze')).join('')}</div>
-        <h3>Wer steht im Tor?</h3><div class="sticker">${tor.map(s => knopf(s, 'torwart')).join('')}</div></div>`;
+        <h3>Wer hält für den VfB, wenn der Gegner schießt?</h3><div class="sticker">${tor.map(s => knopf(s, 'torwart')).join('')}</div></div>`;
       const zeige = () => buehne.querySelectorAll('[data-art]').forEach(b => { const an = wahl[b.dataset.art] === b.dataset.wahl; b.classList.toggle('an', an); b.setAttribute('aria-pressed', an); });
       buehne.firstChild.onclick = e => {
         const b = e.target.closest('button');
@@ -147,9 +153,12 @@ spiele.elfmeter = {
           c.beginPath(); c.arc(ziel[0], ziel[1], ring, 0, 7); c.stroke();
           kreis(c, ziel[0], ziel[1], 5, '#ffd21f');
         }
-        // Wer gerade für den VfB dran ist
-        const dran = halten ? tormann : schuetzen[(phase === 'pause' ? wir.length - 1 : wir.length) % schuetzen.length];
-        if (phase !== 'ende') plakette(c, dran, 110, 530, 72, halten ? '#ffb000' : '#fff', true);
+        // Wer gerade dran ist: links der VfB, rechts der Gegner
+        const dran = (liste, l) => liste[(phase === 'pause' ? l.length - 1 : l.length) % liste.length];
+        if (phase !== 'ende') {
+          plakette(c, halten ? tormann : dran(schuetzen, wir), 110, 530, 72, halten ? '#ffb000' : '#fff', true);
+          plakette(c, halten ? dran(gegnerSchuetzen, die) : gegnerTor, 890, 545, 60, halten ? '#fff' : '#b48be0', true);
+        }
         // Anzeigetafel
         c.fillStyle = '#1b1d24'; c.fillRect(270, 12, 460, 78);
         [['Stuttgart', wir, 34], [gegner.name, die, 68]].forEach(([n, l, y]) => {

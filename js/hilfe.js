@@ -35,7 +35,8 @@ const HILFE = {
     'Keine Lust auf Tüfteln? Tipp auf <b>Beste Elf</b>.',
   ], 'Spielen'],
   elfmeter: ['Elfmeterpokal', 'Du schießt Elfmeter und hältst sie auch. Gewinnst du vier Runden, gehört dir der Pokal.', [
-    'Such aus, wer schießt und wer im Tor steht. Dann tipp auf <b>Anpfiff</b>.',
+    'Such aus, wer für den VfB schießt und wer für den VfB hält. Dann tipp auf <b>Anpfiff</b>.',
+    'Schießt du, steht der Torwart vom Gegner im Tor. Du siehst ihn unten rechts.',
     '<b>Schießen:</b> Leg den Finger aufs Tor und lass ihn liegen. Ein Ring wird größer und kleiner.',
     'Lass los, wenn der Ring ganz klein ist. Dann geht der Ball genau dorthin, wo du zielst.',
     '<b>Halten:</b> Warte, bis der Gegner schießt. Dann tipp schnell dorthin, wo der Ball hinfliegt.',
