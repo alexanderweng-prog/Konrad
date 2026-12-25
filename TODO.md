@@ -6,7 +6,9 @@
 - [x] Maskottchen eingebaut (`bilder/maskottchen.png`), auch als Figur in den Lernspielen
 - [x] Fotos von 30 VfB-Spielern eingebaut
 - [x] VfB-Fotos in allen Fussballspielen (Elfmeter, Torwand, Hochhalten, Abwehrschlacht, Manager, Quartett)
-- [ ] Fotos: Lazar Jovanovic, Tim van der Leij und die anderen Vereine, Dateinamen siehe `bilder/spieler/LISTE.csv`
+- [x] Fotos von 489 Spielern der anderen 17 Vereine eingebaut
+- [ ] 31 Spieler ohne Foto, siehe `bilder/spieler/LISTE.csv`
+- [ ] Repo auf privat stellen (Wappen, Maskottchen, Fotos)
 - [ ] Auf den Home-Server bringen, Zugangsschutz einrichten, auf dem iPad testen
 - [x] Privates GitHub-Repo angelegt (Konrad)
 - [ ] Rückmeldungen aus dem Test einarbeiten

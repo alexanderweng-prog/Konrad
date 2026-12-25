@@ -42,7 +42,7 @@ lev-edmond-tapsoba.jpg;Edmond Tapsoba;Leverkusen;12
 lev-arthur.jpg;Arthur;Leverkusen;13
 lev-tim-oermann.jpg;Tim Oermann;Leverkusen;15
 lev-axel-tape-kobrissa.jpg;Axel Tape-Kobrissa;Leverkusen;16
-lev-lucas-vazquez.jpg;Lucas Vázquez;Leverkusen;21
+lev-lucas-vazquez.jpg;Lucas Vázquez;Leverkusen;17
 lev-jeanuel-belocian.jpg;Jeanuël Belocian;Leverkusen;44
 lev-equi-fernandez.jpg;Equi Fernández;Leverkusen;6
 lev-jonas-hofmann.jpg;Jonas Hofmann;Leverkusen;7
@@ -56,7 +56,7 @@ lev-ndjicoura-bomba.jpg;Ndjicoura Bomba;Leverkusen;
 lev-afonso-moreira.jpg;Afonso Moreira;Leverkusen;9
 lev-martin-terrier.jpg;Martin Terrier;Leverkusen;11
 lev-patrik-schick.jpg;Patrik Schick;Leverkusen;14
-lev-eliesse-ben-seghir.jpg;Eliesse Ben Seghir;Leverkusen;17
+lev-eliesse-ben-seghir.jpg;Eliesse Ben Seghir;Leverkusen;29
 lev-moussa-diaby.jpg;Moussa Diaby;Leverkusen;19
 lev-victor-boniface.jpg;Victor Boniface;Leverkusen;22
 lev-christian-kofane.jpg;Christian Kofane;Leverkusen;35
@@ -193,14 +193,14 @@ fca-juma-bah.jpg;Juma Bah;Augsburg;35
 fca-noahkai-banks.jpg;Noahkai Banks;Augsburg;40
 fca-han-noah-massengo.jpg;Han-Noah Massengo;Augsburg;4
 fca-sima-suso.jpg;Sima Suso;Augsburg;8
-fca-loris-husic.jpg;Loris Husic;Augsburg;8
+fca-loris-husic.jpg;Loris Husic;Augsburg;38
 fca-yannik-keitel.jpg;Yannik Keitel;Augsburg;14
 fca-tim-breithaupt.jpg;Tim Breithaupt;Augsburg;18
 fca-robin-fellhauer.jpg;Robin Fellhauer;Augsburg;19
 fca-alexis-claude-maurice.jpg;Alexis Claude-Maurice;Augsburg;20
 fca-anton-kade.jpg;Anton Kade;Augsburg;30
 fca-fabian-rieder.jpg;Fabian Rieder;Augsburg;32
-fca-mert-komur.jpg;Mert Kömür;Augsburg;36
+fca-mert-komur.jpg;Mert Kömür;Augsburg;10
 fca-tim-schnitzer.jpg;Tim Schnitzer;Augsburg;37
 fca-mahmut-kucuksahin.jpg;Mahmut Kücüksahin;Augsburg;42
 fca-rodrigo-ribeiro.jpg;Rodrigo Ribeiro;Augsburg;9
@@ -247,7 +247,7 @@ sge-otavio.jpg;Otávio;Frankfurt;5
 sge-keita-kosugi.jpg;Keita Kosugi;Frankfurt;26
 sge-pharrell-nnamdi-collins.jpg;Pharrell Nnamdi Collins;Frankfurt;34
 sge-jeremiaha-maluze.jpg;Jeremiaha Maluze;Frankfurt;37
-sge-niko-ilicevic.jpg;Niko Ilicevic;Frankfurt;
+sge-niko-ilicevic.jpg;Niko Ilicevic;Frankfurt;23
 sge-oscar-hojlund.jpg;Oscar Höjlund;Frankfurt;6
 sge-noel-aseko.jpg;Noel Aseko;Frankfurt;15
 sge-timothy-chandler.jpg;Timothy Chandler;Frankfurt;22
@@ -276,7 +276,7 @@ svw-felix-agu.jpg;Felix Agu;Bremen;27
 svw-marco-friedl.jpg;Marco Friedl;Bremen;32
 svw-mick-schmetgens.jpg;Mick Schmetgens;Bremen;33
 svw-luca-hocker.jpg;Luca Höcker;Bremen;35
-svw-mats-heitmann.jpg;Mats Heitmann;Bremen;36
+svw-mats-heitmann.jpg;Mats Heitmann;Bremen;46
 svw-jens-stage.jpg;Jens Stage;Bremen;6
 svw-senne-lynen.jpg;Senne Lynen;Bremen;14
 svw-ludovit-reis.jpg;Ludovit Reis;Bremen;15
@@ -312,7 +312,7 @@ tsg-koki-machida.jpg;Kōki Machida;Hoffenheim;28
 tsg-natnael-abraha.jpg;Natnael Abraha;Hoffenheim;29
 tsg-vladimir-coufal.jpg;Vladimír Coufal;Hoffenheim;34
 tsg-mats-rots.jpg;Mats Rots;Hoffenheim;39
-tsg-valentin-lassig.jpg;Valentin Lässig;Hoffenheim;49
+tsg-valentin-lassig.jpg;Valentin Lässig;Hoffenheim;47
 tsg-leon-avdullahu.jpg;Leon Avdullahu;Hoffenheim;7
 tsg-patrick-wimmer.jpg;Patrick Wimmer;Hoffenheim;8
 tsg-luis-engelns.jpg;Luis Engelns;Hoffenheim;16
@@ -351,7 +351,7 @@ koe-linton-maina.jpg;Linton Maina;Köln;37
 koe-luca-waldschmidt.jpg;Luca Waldschmidt;Köln;7
 koe-ragnar-ache.jpg;Ragnar Ache;Köln;9
 koe-reigan-heskey.jpg;Reigan Heskey;Köln;11
-koe-said-el-mala.jpg;Said El Mala;Köln;13
+koe-said-el-mala.jpg;Said El Mala;Köln;10
 koe-imad-rondic.jpg;Imad Rondić;Köln;15
 koe-malek-el-mala.jpg;Malek El Mala;Köln;19
 koe-thijs-dallinga.jpg;Thijs Dallinga;Köln;27
@@ -391,7 +391,7 @@ hsv-sander-tangvik.jpg;Sander Tangvik;HSV;12
 hsv-fernando-dickes.jpg;Fernando Dickes;HSV;41
 hsv-david-moller-wolfe.jpg;David Möller Wolfe;HSV;3
 hsv-warmed-omari.jpg;Warmed Omari;HSV;17
-hsv-jordan-torunarigha.jpg;Jordan Torunarigha;HSV;25
+hsv-jordan-torunarigha.jpg;Jordan Torunarigha;HSV;23
 hsv-miro-muheim.jpg;Miro Muheim;HSV;28
 hsv-sebastiaan-bornauw.jpg;Sebastiaan Bornauw;HSV;33
 hsv-louis-lemke.jpg;Louis Lemke;HSV;37
@@ -417,8 +417,8 @@ hsv-emir-sahiti.jpg;Emir Sahiti;HSV;29
 hsv-alexander-rossing-lelesiit.jpg;Alexander Rössing-Lelesiit;HSV;38
 hsv-fabio-balde.jpg;Fabio Balde;HSV;45
 hsv-jannes-von-diczelski.jpg;Jannes von Diczelski;HSV;47
-hsv-otto-stange.jpg;Otto Stange;HSV;49
-hsv-jason-dean-bissi-mouelle.jpg;Jason-Dean Bissi Mouelle;HSV;
+hsv-otto-stange.jpg;Otto Stange;HSV;19
+hsv-jason-dean-bissi-mouelle.jpg;Jason-Dean Bissi Mouelle;HSV;48
 scp-markus-schubert.jpg;Markus Schubert;Paderborn;1
 scp-nahuel-noll.jpg;Nahuel Noll;Paderborn;15
 scp-florian-pruhs.jpg;Florian Pruhs;Paderborn;31
@@ -499,7 +499,7 @@ fcu-tom-rothe.jpg;Tom Rothe;Union Berlin;15
 fcu-josip-juranovic.jpg;Josip Juranović;Union Berlin;18
 fcu-christopher-trimmel.jpg;Christopher Trimmel;Union Berlin;28
 fcu-stanley-nsoki.jpg;Stanley Nsoki;Union Berlin;34
-fcu-derrick-kohn.jpg;Derrick Köhn;Union Berlin;39
+fcu-derrick-kohn.jpg;Derrick Köhn;Union Berlin;17
 fcu-aljoscha-kemlein.jpg;Aljoscha Kemlein;Union Berlin;6
 fcu-rani-khedira.jpg;Rani Khedira;Union Berlin;8
 fcu-woo-yeong-jeong.jpg;Woo-Yeong Jeong;Union Berlin;11
@@ -521,7 +521,7 @@ fcu-julien-friedrich.jpg;Julien Friedrich;Union Berlin;38
 bmg-tobias-sippel.jpg;Tobias Sippel;Gladbach;21
 bmg-jan-olschowsky.jpg;Jan Olschowsky;Gladbach;23
 bmg-daniel-batz.jpg;Daniel Batz;Gladbach;33
-bmg-moritz-nicolas.jpg;Moritz Nicolas;Gladbach;33
+bmg-moritz-nicolas.jpg;Moritz Nicolas;Gladbach;1
 bmg-fabio-chiarodia.jpg;Fabio Chiarodia;Gladbach;2
 bmg-kevin-diks.jpg;Kevin Diks;Gladbach;4
 bmg-jan-leszczynski.jpg;Jan Leszczyński;Gladbach;5
@@ -538,7 +538,7 @@ bmg-philipp-sander.jpg;Philipp Sander;Gladbach;16
 bmg-jens-castrop.jpg;Jens Castrop;Gladbach;17
 bmg-nathan-ngoumou.jpg;Nathan Ngoumou;Gladbach;19
 bmg-robin-hack.jpg;Robin Hack;Gladbach;25
-bmg-fritz-fleck.jpg;Fritz Fleck;Gladbach;27
+bmg-fritz-fleck.jpg;Fritz Fleck;Gladbach;24
 bmg-mathieu-nguefack.jpg;Mathieu Nguefack;Gladbach;34
 bmg-wael-mohya.jpg;Wael Mohya;Gladbach;36
 bmg-zento-uno.jpg;Zento Uno;Gladbach;47
