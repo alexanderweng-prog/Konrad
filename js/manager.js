@@ -222,7 +222,7 @@ spiele.manager = {
       const da = Object.fromEntries(Object.entries(STAENDE).map(([v, k]) => [v, speicher.lies(k, null)]));
       const lage = s => s ? `Saison ${s.saison}, Platz ${mgr.rangliste(s).find(z => z.wir).platz}` : '';
       $('info').textContent = '';
-      buehne.innerHTML = `<div class="seite frage"><h2>Welchen Verein willst du trainieren?</h2><div class="vereinswahl"><button data-verein="vfb"><img src="bilder/wappen.png" alt=""><b>VfB Stuttgart</b><small>${lage(da.vfb) || 'Neu anfangen'}</small></button>
+      buehne.innerHTML = `<div class="seite frage"><h2>Welchen Verein willst du trainieren?</h2><div class="vereinswahl"><button data-verein="vfb">${$('wappen').innerHTML || wappen(vereine.vfb)}<b>VfB Stuttgart</b><small>${lage(da.vfb) || 'Neu anfangen'}</small></button>
         <button data-verein="eigen">${wappen(da.eigen ? da.eigen.eigen : { name: '?', farben: ['#a3abb7', '#e7eaee'] })}<b>${da.eigen ? sicher(da.eigen.eigen.name) : 'Eigener Verein'}</b><small>${lage(da.eigen) || 'Selbst gründen'}</small></button></div></div>`;
       buehne.onclick = e => {
         const b = e.target.closest('[data-verein]');
