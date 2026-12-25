@@ -2,7 +2,7 @@
 // Figuren, Ball und Kulissen für alle Canvas-Spiele
 
 const SCHRIFT = '"Avenir Next Condensed","Roboto Condensed","Arial Narrow",sans-serif';
-const VFB = { trikot: '#fff', ring: '#e2001a', hose: '#fff', haut: '#f0c39a', haar: '#5a3a22' };
+const VFB = { trikot: '#ffffff', ring: '#e2001a', hose: '#ffffff', muster: 'ring', haut: '#f0c39a', haar: '#5a3a22' };
 
 function schreibe(c, text, x, y, groesse, farbe = '#fff', ausrichtung = 'center', dicke = 700) {
   c.font = `${dicke} ${groesse}px ${SCHRIFT}`;
@@ -40,7 +40,20 @@ function ball(c, x, y, r, dreh = 0) {
   c.beginPath(); c.arc(x, y, r, 0, 7); c.lineWidth = Math.max(1, r * .07); c.strokeStyle = '#1b1d24'; c.stroke();
 }
 
-/** Spielfigur. (x,y) = Füsse, h = Höhe, o = Farben + { arme:'hoch'|'seite', dreh, handschuh, hinten, schritt } */
+/** Trikotmuster in der Zweitfarbe, gezeichnet auf den Rumpf (x -17…17, y -74…-40). */
+const MUSTER = {
+  ring: c => c.fillRect(-18, -64, 36, 10),
+  streifen: c => [-13, -3, 7].forEach(x => c.fillRect(x, -75, 6, 36)),
+  quer: c => [-71, -60, -49].forEach(y => c.fillRect(-18, y, 36, 5.5)),
+  haelfte: c => c.fillRect(0, -75, 18, 36),
+  schaerpe: c => { c.beginPath(); [[-18, -75], [-6, -75], [18, -49], [18, -39], [12, -39], [-18, -65]].forEach(p => c.lineTo(...p)); c.fill(); },
+  karo: c => { for (let i = 0; i < 20; i++) if ((i % 4 + Math.floor(i / 4)) % 2) c.fillRect(-18 + i % 4 * 9, -75 + Math.floor(i / 4) * 9, 9, 9); },
+  punkte: c => [[-11, -68], [0, -68], [11, -68], [-6, -58], [6, -58], [-11, -48], [0, -48], [11, -48]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill(); }),
+  glatt: () => { },
+};
+const istDunkel = farbe => { const [r, g, b] = [1, 3, 5].map(i => parseInt(farbe.slice(i, i + 2), 16)); return r * .3 + g * .59 + b * .11 < 140; };
+
+/** Spielfigur. (x,y) = Füsse, h = Höhe, o = Farben + { arme:'hoch'|'seite', dreh, handschuh, hinten, schritt, muster, nr, name } */
 function figur(c, x, y, h, o = VFB) {
   const e = h / 100, lauf = Math.sin(o.schritt || 0) * 9;
   c.save();
@@ -58,7 +71,16 @@ function figur(c, x, y, h, o = VFB) {
   });
   c.fillStyle = o.hose; c.fillRect(-15, -44, 30, 14);
   c.fillStyle = o.trikot; c.beginPath(); c.moveTo(-17, -74); c.lineTo(17, -74); c.lineTo(15, -40); c.lineTo(-15, -40); c.fill();
-  if (o.ring) { c.fillStyle = o.ring; c.fillRect(-16.4, -64, 32.8, 10); }
+  if (o.ring) { c.save(); c.clip(); c.fillStyle = o.ring; MUSTER[o.muster || 'ring'](c); c.restore(); }
+  if (o.hinten && o.nr) {
+    const hell = istDunkel(o.trikot);
+    c.lineJoin = 'round'; c.strokeStyle = hell ? '#1b1d24' : '#ffffff';
+    [[o.name, 6.5, -69, 1.6], [o.nr, 21, -54, 3]].forEach(([text, g, ty, rand]) => {
+      if (!text) return;
+      c.font = `800 ${g}px ${SCHRIFT}`; c.textAlign = 'center'; c.textBaseline = 'middle'; c.lineWidth = rand;
+      c.strokeText(text, 0, ty, 29); c.fillStyle = hell ? '#ffffff' : '#1b1d24'; c.fillText(text, 0, ty, 29);
+    });
+  }
   kreis(c, 0, -86, 12, o.haut);
   c.fillStyle = o.haar || '#3b2a1e';
   c.beginPath();

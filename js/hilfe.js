@@ -82,6 +82,25 @@ const HILFE = {
     'Tippst du links auf den Ball, fliegt er nach rechts. Tippst du rechts, fliegt er nach links.',
     'Ein Ballon fällt langsam, eine Melone schnell.',
   ], 'Spielen'],
+  werbinich: ['Wer bin ich?', 'Ein Spielerfoto ist zuerst ganz unscharf. Errate, wer es ist!', [
+    'Such aus, ob du nur VfB-Spieler oder Spieler aus der ganzen Bundesliga raten willst.',
+    'Schau das Bild an. Es wird langsam schärfer.',
+    'Tipp auf einen von vier Namen, sobald du dir sicher bist.',
+    'Du startest bei 10 Punkten. Je länger du wartest, desto weniger werden es. Es kommen 10 Bilder.',
+  ], ['Ein falscher Name gibt keine Punkte. Raten lohnt sich also nur, wenn du fast sicher bist.', 'Achte auf Haare und Bart. Die erkennst du zuerst.'], 'Spielen'],
+  trikot: ['Trikot-Designer', 'Hier machst du dein eigenes Trikot.', [
+    'Such ein Muster aus, zum Beispiel Streifen oder Punkte.',
+    'Tipp auf die Farben für Trikot, Muster und Hose.',
+    'Schreib deinen Namen und deine Nummer hinein. Sie stehen hinten drauf.',
+    'Fertig! Es wird von allein gespeichert, und deine Mannschaft trägt es in den Spielen.',
+  ], ['<b>Überrasch mich</b> würfelt ein Trikot aus.', 'Mit <b>VfB-Trikot</b> bekommst du das normale Trikot zurück.'], 'Spielen'],
+  fritzle: ['Fritzle', 'Kümmere dich um Fritzle, damit es ihm gut geht.', [
+    'Die drei Balken zeigen, ob er satt, fit und gut gelaunt ist.',
+    'Gib ihm etwas zu essen. Das kostet ein paar Münzen.',
+    'Tipp auf <b>Training</b> und dann schnell auf die Bälle.',
+    'Tipp auf Fritzle, um ihn zu kraulen.',
+    'Kauf ihm etwas zum Anziehen, zum Beispiel eine Sonnenbrille. Er trägt es auch auf der Startseite.',
+  ], ['Sind alle drei Balken fast voll, schenkt er dir einmal am Tag 20 Münzen.', 'Hast du mal keine Zeit? Kein Problem. Fritzle wartet auf dich, und ihm passiert nichts.'], 'Spielen'],
 
   lernen: ['Lernen und Üben', 'Hier übst du Mathe, Deutsch, Englisch und mehr. Dafür bekommst du Sticker.', [
     'Such dir ein Thema aus.',
@@ -133,6 +152,12 @@ const HILFE = {
     'Steht <b>läuft</b> dabei, wird gerade gespielt. Die App schaut jede Minute nach, ob es etwas Neues gibt.',
     'Ganz unten ist das <b>VfB-Fanradio</b>. Spielt der VfB, tipp auf das Dreieck und hör live zu.',
   ], ['Das Radio geht aus, wenn du Liga live verlässt.', 'Dafür braucht das iPad Internet. Ohne Internet siehst du den letzten Stand, den es noch kennt.'], 'Liga live'],
+  spieltag: ['Nächstes Spiel und Tor-Alarm', 'Auf der Startseite siehst du, wie oft du noch schlafen musst, bis der VfB spielt.', [
+    'Tipp auf das rote Feld über der Tabelle. Dann siehst du, wann und gegen wen gespielt wird.',
+    'Lass die App offen, wenn der VfB spielt. Du kannst dabei ruhig etwas anderes spielen.',
+    'Schießt der VfB ein Tor, regnet es Konfetti! Dein Spiel hält so lange an.',
+    'Tipp auf den Bildschirm, um weiterzuspielen.',
+  ], ['Der Alarm kommt manchmal ein paar Minuten später, weil erst jemand das Tor eintragen muss.', 'Am Spieltag trägt Fritzle seinen Schal.'], 'Liga live'],
 
   problem: ['Etwas klappt nicht', 'Keine Sorge, du kannst hier nichts kaputt machen.', [
     '<b>Du hörst nichts?</b> Schau, ob oben <b>Ton ist an</b> steht. Mach dann das iPad lauter.',

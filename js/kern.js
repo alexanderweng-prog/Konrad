@@ -72,6 +72,9 @@ function dialog(html, knoepfe) {
   $('dialog').hidden = false;
 }
 
+/** Laufende Spiele stehen still, solange ein Dialog oder der Tor-Alarm offen ist. */
+const pausiert = () => !$('dialog').hidden || !$('alarm').hidden;
+
 /** Spielende: Münzen gutschreiben und Nochmal/Zurück anbieten. */
 function spielende(titel, text, muenzen, nochmal, nochmalText = 'Nochmal spielen') {
   profil.muenzen += muenzen;
@@ -138,7 +141,7 @@ function leinwand(buehne, spiel) {
     if (!laeuft) return;
     const dt = Math.min((t - zuletzt) / 1000 || 0, .05);
     zuletzt = t;
-    if ($('dialog').hidden) spiel.schritt(dt);
+    if (!pausiert()) spiel.schritt(dt);
     c.setTransform(mass, 0, 0, mass, 0, 0);
     spiel.male(c);
     requestAnimationFrame(bild);

@@ -33,7 +33,9 @@ const hymne = {
 async function spielMelden() {
   let letztes;
   try {
-    const spieleListe = await hole(`getmatchesbyteamid/${VFB_ID}/2/0`);
+    const spieleListe = await hole(`getmatchesbyteamid/${VFB_ID}/2/6`);
+    spieleMerken(spieleListe);
+    if (!$('home').hidden) zeichneStart();
     letztes = spieleListe.filter(m => m.matchIsFinished && (m.matchResults || []).length).sort((a, b) => Date.parse(b.matchDateTimeUTC) - Date.parse(a.matchDateTimeUTC))[0];
   } catch { return; /* offline: beim nächsten Öffnen wieder */ }
   if (!letztes || letztes.matchID === profil.gefeiert) return;

@@ -140,8 +140,9 @@ spiele.elfmeter = {
         figur(c, keeper.x + huepf, keeper.y, 165, { ...farben, arme: keeper.nach ? 'hoch' : 'seite', dreh: keeper.dreh, handschuh: true });
 
         // Schütze
+        const dran = (liste, l) => liste[(phase === 'pause' ? l.length - 1 : l.length) % liste.length];
         const schuetze = halten ? gegner : VFB, anlauf = flug ? klemme(1 + flug.t * (halten ? 1.6 : 9), 0, 1) : 0;
-        if (phase !== 'ende') figur(c, 340 + anlauf * 105, 645 - anlauf * 40, 185, { ...schuetze, hinten: true, schritt: anlauf > 0 && anlauf < 1 ? uhr * 16 : 0 });
+        if (phase !== 'ende') figur(c, 340 + anlauf * 105, 645 - anlauf * 40, 185, { ...schuetze, hinten: true, nr: (halten ? dran(gegnerSchuetzen, die) : dran(schuetzen, wir)).nr, schritt: anlauf > 0 && anlauf < 1 ? uhr * 16 : 0 });
 
         // Ball
         const p = flug ? klemme(flug.t / flug.dauer, 0, 1) : 0, z = flug ? flug.z : PUNKT;
@@ -154,7 +155,6 @@ spiele.elfmeter = {
           kreis(c, ziel[0], ziel[1], 5, '#ffd21f');
         }
         // Wer gerade dran ist: links der VfB, rechts der Gegner
-        const dran = (liste, l) => liste[(phase === 'pause' ? l.length - 1 : l.length) % liste.length];
         if (phase !== 'ende') {
           plakette(c, halten ? tormann : dran(schuetzen, wir), 110, 530, 72, halten ? '#ffb000' : '#fff', true);
           plakette(c, halten ? dran(gegnerSchuetzen, die) : gegnerTor, 890, 545, 60, halten ? '#fff' : '#b48be0', true);

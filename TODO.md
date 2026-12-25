@@ -16,6 +16,9 @@
 - [ ] Auf den Home-Server bringen, Zugangsschutz einrichten, auf dem iPad testen
 - [x] Privates GitHub-Repo angelegt (Konrad)
 - [x] Hilfeseite für Kinder, dazu ein Hilfe-Knopf in jedem Spiel
+- [x] «Wer bin ich?», Trikot-Designer, Fritzle zum Kümmern, Countdown und Tor-Alarm
+- [ ] Tor-Alarm und Fanradio beim nächsten Spiel testen (9. Januar, Augsburg)
+- [ ] Weitere Ideen: Tippspiel gegen Fritzle oder die Familie, Fankurve mit Geräuschen, Reporter mit eigener Aufnahme, VfB-Zeitreise, Fan-Rang mit Abzeichen
 - [ ] Rückmeldungen aus dem Test einarbeiten
 
 - [ ] Lebensläufe von 72 Spielern ergänzen, die beim DFB keine Profilseite haben

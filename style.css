@@ -18,15 +18,15 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--gelb);outline-o
 .kasse{position:absolute;left:28px;top:0;height:24%;display:flex;align-items:center;gap:6px;color:var(--grau)}
 .kasse b{color:var(--tinte);font-size:22px}
 .ton{position:absolute;left:150px;top:0;height:24%;min-height:36px;padding:0 10px;color:var(--grau)}
-#maskottchen{position:absolute;right:40px;bottom:0;height:88%}
+#maskottchen{position:absolute;right:40px;bottom:0;height:88%;padding:0}
 #wappen{position:absolute;right:225px;top:13%;height:82%}
 #maskottchen>*,#wappen>*{height:100%;width:auto;display:block}
 .unten{flex:1;min-height:0;display:grid;grid-template-columns:1fr 270px;gap:16px;padding:6px 20px 18px}
 .wege{display:grid;grid-template-columns:1fr 1fr;gap:16px;min-height:0}
 .wege .kachel b{font-size:34px;font-weight:800}
-.rechts{display:grid;grid-template-rows:minmax(110px,1fr) auto;gap:8px;min-height:0}
+.rechts{display:grid;grid-template-rows:minmax(100px,1fr) auto auto;gap:8px;min-height:0}
 #livebild{display:grid;min-height:0}
-.spiele{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:1fr 1fr;gap:12px;min-height:0}
+.spiele{display:grid;grid-template-columns:repeat(3,1fr);grid-auto-rows:minmax(130px,1fr);gap:12px;min-height:0}
 .kachel{position:relative;overflow:hidden;border-radius:6px;color:#fff;text-align:left;min-height:0}
 .kachel canvas{object-fit:cover;object-position:50% 20%;display:block;position:absolute;left:0;top:0;width:100%;height:calc(100% - 40px)}
 .wege .kachel canvas{height:calc(100% - 56px)}
@@ -213,11 +213,11 @@ button.stk.an{outline:5px solid var(--rot)}
   #maskottchen{right:12px;height:78%}#wappen{right:108px;top:30%;height:50%}
   .unten{grid-template-columns:1fr;grid-template-rows:auto auto;overflow:auto;padding:6px 12px 12px}
   .wege{grid-template-columns:1fr;grid-template-rows:170px 170px;min-height:356px}
-  .rechts{grid-template-rows:120px auto}
-  .spiele{grid-template-columns:1fr 1fr;grid-template-rows:repeat(3,minmax(130px,1fr))}
+  .rechts{grid-template-rows:120px auto auto}
+  .spiele{grid-template-columns:1fr 1fr}
   .kachel b{font-size:18px}.kachel small{display:none}
   .uebersicht.lernen,.elf,.zwei{grid-template-columns:1fr;height:auto}.platz{height:440px}
-  .lernen .spiele{grid-template-rows:none;grid-auto-rows:130px}
+  .lernen .spiele{grid-auto-rows:130px}
   .reiter{flex-wrap:wrap}.reiter button{padding:0 9px}
   .leiste h1{display:none}
   .quartett{grid-template-columns:1fr 1fr;gap:8px;padding:8px}.quartett .mitte{grid-column:1/3;grid-row:1}
@@ -225,6 +225,55 @@ button.stk.an{outline:5px solid var(--rot)}
   .sticker.klein{grid-template-columns:repeat(3,1fr)}
 }
 @media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* Fritzle mit Zubehör, Spieltag, Trikot-Designer, Wer bin ich */
+.fritz{position:relative;display:block}
+.fritz img{width:100%;height:auto;display:block}
+.fritz svg{position:absolute;left:0;top:0;width:100%;height:100%;overflow:visible}
+#maskottchen .fritz img{height:100%;width:auto}
+.countdown{display:block;text-align:left;background:var(--rot);color:#fff;border-radius:6px;padding:8px 12px;line-height:1.2}
+.countdown b{display:block;font-size:23px;font-weight:800}
+.countdown span{font-size:16px}
+#alarm{position:fixed;inset:0;z-index:20;background:var(--rot);color:#fff;display:flex;align-items:center;justify-content:center;text-align:center;font-size:26px;font-weight:700;cursor:pointer}
+#alarm canvas{position:absolute;inset:0}
+#alarm>div{position:relative}
+#alarm .torruf{font-size:min(19vw,170px);line-height:1;font-weight:800;color:var(--gelb)}
+#alarm .torstand{font-size:44px}.torstand b{font-size:64px;font-weight:800;margin-left:10px}
+#alarm .fritz{width:min(190px,24vh);margin:16px auto 0}
+#buehne .raten canvas,#buehne .trikotbau canvas{position:static;transform:none;touch-action:auto;display:block;width:100%;height:auto}
+.raten{display:grid;grid-template-columns:minmax(0,340px) minmax(0,1fr);gap:30px;align-content:center;justify-content:center;max-width:none}
+.raten h2{font-size:34px;font-weight:800}
+.raten .antworten button:disabled{opacity:1}
+.raten .wert{font-size:22px;margin:6px 0 14px}.raten .wert b{font-size:44px;font-weight:800;color:var(--rot)}
+.trikotbau{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:26px}
+.vorschau canvas{border-radius:6px;margin-bottom:12px}
+.farben{display:flex;flex-wrap:wrap;gap:8px;margin:4px 0 14px}
+.farben button{width:44px;height:44px;border-radius:50%;border:2px solid #9aa1ad}
+.farben button.an{outline:4px solid var(--tinte);outline-offset:2px}
+.einnaehen{display:flex;gap:10px;margin:4px 0 10px}
+.einnaehen input{height:50px;min-width:0;flex:1;border:2px solid var(--tinte);border-radius:4px;padding:0 12px;font-size:20px;-webkit-user-select:text;user-select:text}
+.einnaehen #tNr{flex:0 0 76px;text-align:center}
+.fritzheim{position:absolute;inset:0;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);background:#fff}
+.wiese{position:relative;overflow:hidden;background:linear-gradient(#8fd0ee 62%,var(--rasen) 62%)}
+.blase1{position:absolute;left:18px;right:18px;top:16px;background:#fff;border-radius:16px;padding:12px 18px;font-size:21px;font-weight:600;min-height:54px;z-index:1}
+.kerl{position:absolute;left:50%;bottom:5%;width:min(64%,46vh);margin-left:calc(min(64%,46vh)/-2);padding:0}
+.kerl.huepf{animation:huepf .5s ease-out}
+@keyframes huepf{40%{transform:translateY(-34px)}}
+.herz{position:absolute;top:45%;font-size:44px;font-style:normal;pointer-events:none;animation:herz 1s ease-out forwards}
+@keyframes herz{to{transform:translateY(-120px);opacity:0}}
+.trainball{position:absolute;width:64px;height:64px;margin:-6px;font-size:48px;line-height:64px;padding:0;z-index:2}
+.pflege{overflow:auto;-webkit-overflow-scrolling:touch;padding:14px 20px}
+.pflege h3{font-size:20px;margin-top:6px}
+.pflege .wahl button{text-align:left;padding:6px 13px;min-height:56px}
+.pflege .wahl span{font-size:24px}
+.pflege small{display:block;font-weight:500;opacity:.8}
+.werte p{display:flex;align-items:center;gap:12px;font-weight:600;padding:3px 0}
+.werte p>span:first-child{width:60px}.werte .balken{flex:1;height:16px;border-radius:8px;overflow:hidden}
+@media (max-width:760px){
+  .raten,.trikotbau{grid-template-columns:minmax(0,1fr)}.raten{align-content:start;gap:10px}#buehne .raten canvas{width:190px;margin:0 auto}.raten .antworten{grid-template-columns:1fr 1fr}
+  .fritzheim{grid-template-columns:minmax(0,1fr);grid-template-rows:46% minmax(0,1fr)}.kerl{width:19vh;margin-left:-9.5vh;bottom:3%}.blase1{font-size:18px;min-height:0;padding:8px 14px;top:8px}
+}
+@media (prefers-reduced-motion:reduce){.kerl.huepf,.herz{animation:none}}
 
 /* Hilfe */
 .hilfeknopf{position:absolute;left:262px;top:0;height:24%;min-height:36px;padding:0 18px;background:var(--rot);color:#fff;font-weight:700;border-radius:0 0 6px 6px}

@@ -164,7 +164,7 @@ spiele.manager = {
         zeilen.prepend(z);
         knopf.textContent = 'Weiter'; knopf.className = 'k rot'; knopf.onclick = () => { seite = 'tabelle'; male(); };
       };
-      uhr = setInterval(() => { if ($('dialog').hidden) weiter(); }, 1150);
+      uhr = setInterval(() => { if (!pausiert()) weiter(); }, 1150);
       knopf.onclick = () => { clearInterval(uhr); while (ereignisse.length) weiter(); };
     }
 

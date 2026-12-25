@@ -39,6 +39,13 @@ const BILDER = {
   torwand(c) { grund(c, '#27478c'); c.fillStyle = '#fff'; c.fillRect(50, 18, 200, 128); c.fillStyle = '#e2001a'; c.fillRect(50, 70, 200, 24); c.lineWidth = 5; c.strokeStyle = '#1b1d24'; c.strokeRect(50, 18, 200, 128); [[96, 52], [204, 112]].forEach(([x, y]) => { kreis(c, x, y, 25, '#ffd21f'); kreis(c, x, y, 21, '#14285a'); }); ball(c, 200, 110, 14); },
   hochhalten(c) { grund(c, '#8fd0ee'); wiese(c, 140); figur(c, 96, 160, 96, { ...VFB, arme: 'seite' }); ball(c, 96, 32, 19); emoji(c, '🥨', 182, 48, 44); emoji(c, '🦆', 238, 100, 44); },
   quartett(c) { grund(c, '#5b2d8e'); [[-.22, 92, '#fde100'], [0, 150, '#fff'], [.22, 208, '#1c63b7']].forEach(([w, x, f]) => { c.save(); c.translate(x, 86); c.rotate(w); c.fillStyle = '#fff'; c.fillRect(-36, -54, 72, 112); c.fillStyle = '#cfd6de'; c.fillRect(-31, -49, 62, 58); figur(c, 0, 26, 74, { trikot: f, ring: f === '#fff' ? '#e2001a' : null, hose: f, haut: HAUT }); c.fillStyle = '#fff'; c.fillRect(-36, 9, 72, 49); [18, 30, 42].forEach(y => { c.fillStyle = y === 30 && !w ? '#e2001a' : '#cfd4dc'; c.fillRect(-29, y, 58, 7); }); c.restore(); }); },
+  werbinich(c) {
+    grund(c, '#1c4fb7'); const F = { h: '#4a2a1a', s: '#e9bd94', d: '#c98f62', a: '#1b1d24', t: '#e2001a', w: '#ffffff' };
+    ['..hhhh..', '.hhhhhh.', '.hssssh.', '.sassas.', '.ssddss.', '..sdds..', '.wttttw.', 'wwttttww'].forEach((z, y) => [...z].forEach((f, x) => { if (F[f]) { c.fillStyle = F[f]; c.fillRect(82 + x * 17, 14 + y * 17, 17.4, 17.4); } }));
+    schreibe(c, '?', 256, 70, 90, '#ffd21f', 'center', 800); schreibe(c, '?', 42, 94, 60, '#fff', 'center', 800);
+  },
+  trikot(c) { grund(c, '#12a79d'); [[62, { trikot: '#ffd21f', ring: '#7a3fc0', hose: '#7a3fc0', muster: 'streifen' }], [238, { trikot: '#1b1d24', ring: '#ff5fa8', hose: '#ff5fa8', muster: 'punkte' }], [150, VFB]].forEach(([x, o]) => figur(c, x, 176, x === 150 ? 150 : 126, { ...VFB, ...o, hinten: x === 150, nr: profil.nr })); },
+  fritzle(c) { grund(c, '#8fd0ee'); wiese(c, 128); emoji(c, '🐊', 150, 88, 112); emoji(c, '🥨', 50, 60, 46); emoji(c, '❤️', 238, 44, 40); emoji(c, '⚽', 252, 128, 40); },
   album(c) { grund(c, '#e2001a'); c.fillStyle = '#fff'; c.fillRect(26, 18, 122, 134); c.fillRect(152, 18, 122, 134); [[36, 28], [92, 28], [36, 92], [92, 92], [162, 28], [218, 28], [162, 92], [218, 92]].forEach(([x, y], i) => { if (i === 5 || i === 6) { c.setLineDash([4, 4]); c.lineWidth = 2; c.strokeStyle = '#9aa1ad'; c.strokeRect(x, y, 46, 52); c.setLineDash([]); return; } c.fillStyle = ['#cfd6de', '#fde100', '#1c63b7', '#1d9053', '#cfd6de', '', '', '#0a4b9e'][i]; c.fillRect(x, y, 46, 52); c.save(); c.beginPath(); c.rect(x, y, 46, 52); c.clip(); figur(c, x + 23, y + 92, 92, { ...VFB, trikot: i % 3 ? '#1b1d24' : '#fff', ring: i % 3 ? null : '#e2001a' }); c.restore(); }); },
   faenger(c) { grund(c, '#8fd0ee'); wiese(c, 142); figur(c, 150, 170, 92, { ...VFB, arme: 'hoch', handschuh: true }); ball(c, 104, 48, 13); emoji(c, '🏀', 152, 26, 28); emoji(c, '🎾', 198, 56, 26); },
   flug(c) { grund(c, '#4a7fc0'); [[96, 150, 18], [118, 144, 24], [142, 152, 17]].forEach(([x, y, r]) => kreis(c, x, y, r, '#cfe3f7')); figur(c, 124, 112, 84, { ...VFB, arme: 'hoch', dreh: 1.1 }); emoji(c, '⭐', 108, 40, 28); emoji(c, '⭐', 196, 138, 28); },
@@ -52,7 +59,7 @@ spiele.spielen = {
   titel: 'Spielen',
   start(buehne) {
     buehne.innerHTML = '<div class="uebersicht spiele"></div>';
-    kacheln(buehne.firstChild, ['manager', 'elfmeter', 'quartett', 'abwehr', 'torwand', 'hochhalten']);
+    kacheln(buehne.firstChild, ['manager', 'elfmeter', 'quartett', 'abwehr', 'torwand', 'hochhalten', 'werbinich', 'trikot', 'fritzle']);
   },
 };
 spiele.lernen = {
@@ -77,6 +84,8 @@ function zeichneStart() {
   ziel.append(kachel('spielen', 'Spielen', BILDER.spielen), kachel('lernen', 'Lernen', BILDER.lernen));
   $('livebild').replaceChildren(kachel('live', 'Liga live', BILDER.live));
   $('minitabelle').innerHTML = miniTabelle();
+  $('maskottchen').innerHTML = fritzleBild();
+  zeichneCountdown();
 }
 
 function profilDialog() {
@@ -86,16 +95,19 @@ function profilDialog() {
 
 $('profil').onclick = profilDialog;
 $('minitabelle').onclick = () => oeffne('live');
+$('countdown').onclick = () => { ton.klick(); spielDialog(); };
+$('maskottchen').onclick = () => { ton.klick(); oeffne('fritzle'); };
 $('ton').onclick = () => { profil.ton = !profil.ton; profilSichern(); zeichneStart(); ton.tor(); };
 $('zurueck').onclick = zurueck;
 $('hilfe').onclick = () => { ton.klick(); oeffne('hilfe'); };
 $('hilfeHier').onclick = hilfeHier;
-bildOder($('maskottchen'), 'bilder/maskottchen.png', FUCHS, src => { figurBild = src; });
+bildOder($('maskottchen'), 'bilder/maskottchen.png', FUCHS, src => { figurBild = src; $('maskottchen').innerHTML = fritzleBild(); });
 bildOder($('wappen'), 'bilder/wappen.png', '');
 // Sticker von Spielern, die nicht mehr im Kader sind, aufräumen
 for (const id of Object.keys(profil.sticker)) if (!spieler[id]) delete profil.sticker[id];
 zeichneStart();
 tabelleLaden();
 spielMelden();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) spielMelden(); });
+setInterval(torSchauen, 40000);
+document.addEventListener('visibilitychange', () => { if (!document.hidden) { spielMelden(); torSchauen(); } });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });
