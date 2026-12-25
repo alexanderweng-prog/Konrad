@@ -151,9 +151,14 @@ button:disabled{opacity:.45}
 .karte .foto{width:104px;margin:0 auto 6px}
 .karte h3{font-size:24px;line-height:1.1}
 .karte p{color:var(--grau);margin-bottom:6px}
-.karte button{display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:2px 8px;margin-top:4px;background:var(--beton);border-radius:4px;text-align:left;line-height:1.1}
+.karte button{position:relative;display:flex;justify-content:space-between;align-items:center;width:100%;min-height:44px;padding:2px 8px;margin-top:4px;background:var(--beton);border-radius:4px;text-align:left;line-height:1.1}
 .karte button small{display:block;color:var(--grau);font-size:14px}
 .karte button b{font-size:21px}
+.guete{position:absolute;left:0;right:0;bottom:0;height:6px;background:#cdd3da;border-radius:0 0 4px 4px;overflow:hidden}
+.guete i{display:block;height:100%;background:#2f9a4e}
+.karte.hilfe button{padding-bottom:9px}
+.antworten.eine{grid-template-columns:1fr}
+.antworten .an small{color:#cfd4dc}
 .karte button.an{background:var(--gelb)}
 .karte.zu{display:flex;align-items:center;justify-content:center;background:repeating-linear-gradient(0deg,#fff 0 60px,var(--rot) 60px 120px);font-size:120px;font-weight:800;color:var(--tinte)}
 .karte.zu span{background:#fff;border-radius:50%;width:150px;height:150px;line-height:150px;text-align:center}

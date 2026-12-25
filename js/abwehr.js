@@ -37,7 +37,7 @@ spiele.abwehr = {
 
     function starteWelle() {
       welle++;
-      const verein = GEGNER[(welle * 5) % GEGNER.length], hp = 26 * 1.21 ** (welle - 1), n = 6 + Math.floor(welle * 1.1);
+      const verein = GEGNER[(welle * 5) % GEGNER.length], hp = 30 * 1.27 ** (welle - 1), n = 6 + Math.floor(welle * 1.2);
       rest = Array.from({ length: n }, (_, i) => {
         const flink = welle > 2 && i % 4 === 3;
         return { hp: flink ? hp * .55 : hp, tempo: flink ? 105 : 62, gross: flink ? 32 : 40, lohn: 6, verein };
@@ -88,10 +88,10 @@ spiele.abwehr = {
       funken.forEach(f => f.t -= dt);
       const warKampf = gegner.length;
       gegner = gegner.filter(g => !g.weg && !g.drin); schuesse = schuesse.filter(b => !b.weg); funken = funken.filter(f => f.t > 0);
-      if (warKampf && !gegner.length && !rest.length && leben > 0) { geld += 20 + welle * 3; bestwert('abwehr', welle); }
+      if (warKampf && !gegner.length && !rest.length && leben > 0) { geld += 18 + welle * 2; bestwert('abwehr', welle); }
       if (leben <= 0) {
         const geschafft = welle - 1;
-        spielende('Zu viele Gegentore', `Du hast ${geschafft} ${geschafft === 1 ? 'Welle' : 'Wellen'} abgewehrt. Dein Bestwert ist ${profil.best.abwehr || 0}.`, 5 + geschafft * 5, neu);
+        spielende('Zu viele Gegentore', `Du hast ${geschafft} ${geschafft === 1 ? 'Welle' : 'Wellen'} abgewehrt. Dein Bestwert ist ${profil.best.abwehr || 0}.`, 5 + geschafft * 7, neu);
         gegner = []; rest = []; leben = 0;
       }
     }

@@ -46,12 +46,15 @@ const HILFE = {
     'Ziel nicht zu nah an den Pfosten, sonst geht der Ball vorbei.',
   ], 'Spielen'],
   quartett: ['Quartett', 'Du spielst mit Spielerkarten gegen den Computer. Wer am Ende mehr Karten hat, gewinnt.', [
+    'Such aus, wie schwer es sein soll. Fang am besten mit <b>Leicht</b> an.',
     'Schau dir deine Karte an. Die Karte vom Computer ist noch verdeckt.',
     'Bist du dran, tipp auf den Wert, der bei dir am besten ist, zum Beispiel <b>Bundesliga-Tore</b>.',
     'Beide Karten werden verglichen. Der bessere Wert gewinnt beide Karten.',
     'Wer gewinnt, darf den nächsten Wert aussuchen.',
     'Sind beide gleich, kommen die Karten in den Topf. Wer die nächste Runde gewinnt, bekommt alle.',
   ], [
+    'Bei <b>Leicht</b> zeigen grüne Balken, wie gut ein Wert ist. Nimm den längsten!',
+    'Torhüter laufen wenig. Nimm bei ihnen lieber nicht die Kilometer.',
     'Bei den gelben Karten gewinnt, wer <b>weniger</b> hat. Bei „Geboren“ gewinnt der <b>ältere</b> Spieler.',
     'Spieler aus deinem Stickeralbum kommen in deinen Stapel.',
   ], 'Spielen'],
@@ -62,6 +65,7 @@ const HILFE = {
     'Für jeden Gegner, den du stoppst, bekommst du Taler. Damit holst du neue Helfer.',
     'Tipp einen Helfer an, um ihn stärker zu machen oder zu verkaufen.',
   ], [
+    'Die Gegner werden schnell stärker. Verstärke deine besten Helfer rechtzeitig.',
     'Stell Helfer an die Kurven vom Weg. Dort treffen sie die Gegner länger.',
     'Die Fankurve macht Gegner langsam. Stell sie neben einen Verteidiger.',
     'In jeder fünften Welle kommt ein ganz Großer. Er zählt für 3 Gegentore.',

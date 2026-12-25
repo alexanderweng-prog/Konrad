@@ -39,6 +39,13 @@ function profile(proVerein) {
   }
 }
 
+/** Ergänzt die Laufleistung (Format siehe daten/bundesliga1-laufen.js). */
+function kilometer(proVerein) {
+  for (const [verein, text] of Object.entries(proVerein)) {
+    for (const [, name, km] of text.matchAll(/([^|]+) ([\d.]+)/g)) vereine[verein].spieler.find(s => s.name === name).km = +km;
+  }
+}
+
 function toreOhneProfil(tore) {
   for (const s of Object.values(spieler)) if (!s.profil) s.tore25 = tore[s.name] || 0;
 }

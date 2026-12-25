@@ -34,6 +34,8 @@ Alle Datei-Namen stehen in `bilder/spieler/LISTE.csv`, z. B. `vfb-deniz-undav.jp
 - **Weitere Ligen:** `daten/bundesliga1.js` als Vorlage kopieren, Vereine eintragen, in `index.html` einbinden. Das Album zeigt dann eine Ligaauswahl. Der Manager spielt weiter in der ersten Liga.
 - **Kader:** nach den Listen auf sportschau.de, Stand 25.12.2026. Nach dem Wintertransferfenster von Hand nachtragen.
 - **Profile:** `daten/bundesliga1-profile.js` (Bundesliga-Zahlen, Titel, Stationen) stammt aus den Profilseiten des DFB-Datencenters. Es kennt nur Vereine in Deutschland.
+
+- **Laufleistung:** `daten/bundesliga1-laufen.js` (Kilometer pro 90 Minuten, kicker.de). Ins Quartett kommen nur Spieler, die dort stehen.
 - **Spielstärken** im Manager sind erfunden (`js/kader.js`).
 
 ## Live-Daten
