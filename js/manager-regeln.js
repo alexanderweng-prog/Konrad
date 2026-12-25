@@ -67,7 +67,7 @@ const mgr = {
   /** Neuer Spielstand: mit einem Bundesligisten (Kürzel) oder einem eigenen Verein (Objekt), der den Letzten ersetzt. */
   neu(wahl = 'vfb') {
     const eigenerVerein = typeof wahl === 'object' && wahl;
-    const st = { verein: eigenerVerein ? 'eigen' : wahl, geld: 10, saison: 0, titel: 0, euroTitel: 0, plus: {}, talente: {}, seit: {}, anlagen: {}, konkurrenz: 0, formation: '4-4-2', taktik: 'ausgeglichen' };
+    const st = { verein: eigenerVerein ? 'eigen' : wahl, geld: 10, saison: 0, titel: 0, euroTitel: 0, plus: {}, stat: {}, statEuro: {}, koenige: [], talente: {}, seit: {}, anlagen: {}, konkurrenz: 0, formation: '4-4-2', taktik: 'ausgeglichen' };
     if (eigenerVerein) {
       const letzter = ligen[0].vereine.find(v => v.vorjahr[0] === ligen[0].vereine.length);
       Object.assign(st, { eigen: eigenerVerein, ersetzt: letzter.id, geld: 20 });
@@ -78,6 +78,7 @@ const mgr = {
   },
   /** Ältere Spielstände ergänzen und den Kader mit den eigenen Spielern abgleichen. */
   auffrischen(st) {
+    st.stat ||= {}; st.statEuro ||= {}; st.koenige ||= [];
     st.talente ||= {}; st.seit ||= {}; st.anlagen ||= {}; st.konkurrenz ||= 0;
     st.verein ||= 'vfb'; st.plus ||= {}; st.serie ||= {}; st.einheiten ??= 6; st.euroTitel ||= 0;
     if (st.europa === undefined && st.saison === 1 && st.tag < 20) st.europa = europa.neu(st, 'CL');
@@ -95,6 +96,9 @@ const mgr = {
     const st = { ...alt, saison: alt.saison + 1, tag: 0, einheiten: 8, bericht: null, fit: {}, serie: {}, elf: [], markt: [], ergebnisse: [], letzte: null };
     mgr.eigeneDazu(st);
     if (alt.saison) {
+      const [bester] = statistik.beste(alt, 'tore', 1);
+      if (bester) st.koenige = [{ saison: alt.saison, name: mgr.spieler(alt, bester[0]).name, verein: statistik.vereinVon(alt, bester[0]), tore: bester[1][1] }, ...alt.koenige].slice(0, 8);
+      st.stat = {}; st.statEuro = {};
       st.bericht = ausbau.jahreswechsel(st);
       // Wer oft oben steht, bekommt stärkere Gegner; wer unten steht, schwächere
       st.konkurrenz = klemme(st.konkurrenz + (platz <= 2 ? 1.2 : platz >= 10 ? -1 : 0), 0, 8);
@@ -187,8 +191,9 @@ const mgr = {
     const heim = h === st.verein, wir = heim ? a : b, die = heim ? b : a;
     const praemie = ((heim ? ausbau.eintritt(st) : .4) + (wir > die ? .9 : wir === die ? .3 : 0)) * faktor + ausbau.fanartikel(st);
     st.geld += praemie; st.einheiten = Math.min(ausbau.einheitenMax(st), st.einheiten + ausbau.einheiten(st));
+    const ereignisse = statistik.buche(st, h, g, a, b);
     mgr.ermuede(st);
-    return { h, g, a, b, heim, wir, die, praemie };
+    return { ereignisse, h, g, a, b, heim, wir, die, praemie };
   },
   /** Spielt den ganzen Spieltag und gibt unser Spiel zurück. */
   spieltag(st) {
@@ -196,7 +201,7 @@ const mgr = {
     st.ergebnisse = st.plan[st.tag].map(([h, g]) => {
       const [a, b] = mgr.spiele(st, h, g);
       mgr.bucheTabelle(st.tabelle, h, g, a, b);
-      if (h === st.verein || g === st.verein) unser = { h, g, a, b };
+      if (h === st.verein || g === st.verein) unser = { h, g, a, b }; else statistik.buche(st, h, g, a, b);
       return [h, g, a, b];
     });
     st.tag++;

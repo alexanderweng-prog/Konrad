@@ -22,6 +22,8 @@
 - [x] Manager nach Julians Ideen: Ziehen, volle Stärke nur auf der richtigen Position, eigener Spieler und Verein, Spielwerte mit Training, Müdigkeit, Champions League und Europa League, Vereinsausbau, Alter, Talente
 - [x] Quartett mit Kilometern und drei Stufen, Abwehrschlacht schwerer
 - [x] Liga-Manager: alle 18 Vereine wählbar, Stärke nach der Abschlusstabelle 2025/26
+- [x] Spielerstatistik im Liga-Manager: Tore, Vorlagen, Karten, zu null, Torschützenkönige
+- [ ] Sperren nach Roten Karten und fünf Gelben (Idee zur Statistik)
 - [x] Duell: zu zweit am selben iPad oder mit Codes, ohne Server
 - [ ] Duell auf zwei echten Geräten testen (Code kopieren, verschicken, einfügen)
 - [ ] Online-Liga für mehrere Mitspieler: erst nach Einverständnis der Eltern und mit geschütztem Hosting

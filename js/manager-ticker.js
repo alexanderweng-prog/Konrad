@@ -2,7 +2,7 @@
 // Liveticker für den Liga-Manager und das Duell: zeigt fertige Ereignisse nacheinander an.
 
 /**
- * ereignisse: { min, text, tor?: 'h'|'g', wer?: Spieler, ende?, pause?(weiter) }; pause hält an, bis weiter(neueEreignisse) kommt.
+ * ereignisse: { min, text, tor?: 'h'|'g', wer?: Spieler, karte?: 'gelb'|'rot', ende?, pause?(weiter) }; pause hält an, bis weiter(neueEreignisse) kommt.
  * jubel(e): zählt das Tor für uns? abpfiff(melde, knopf): Schlussworte. Gibt die Stopp-Funktion zurück.
  */
 function liveticker(buehne, { kopf, heim, gast, ereignisse, jubel, abpfiff }) {
@@ -19,6 +19,7 @@ function liveticker(buehne, { kopf, heim, gast, ereignisse, jubel, abpfiff }) {
     min.textContent = e.min === 45.5 ? 'Halbzeit' : e.ende ? 'Schluss' : `${e.min}. Minute`;
     const p = melde(`${e.min % 1 || e.ende ? '' : e.min + '. '}${e.text}`);
     if (e.tor) p.className = 'tor';
+    if (e.karte) p.insertAdjacentHTML('afterbegin', `<i class="kaertchen ${e.karte}"></i>`);
     if (e.wer) { p.insertAdjacentHTML('afterbegin', `<span class="minifoto">${managerBild(e.wer)}</span>`); fotosLaden(p); }
     if (e.pause) { clearInterval(uhr); ton.pfiff(); return e.pause(los); }
     if (!e.ende) return;

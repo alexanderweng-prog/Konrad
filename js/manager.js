@@ -14,7 +14,7 @@ spiele.manager = {
   titel: 'Liga-Manager', von: 'spielen',
   kurz: () => { const st = standLesen(speicher.lies('manager-zuletzt', 'vfb')); return st ? `Platz ${mgr.rangliste(st).find(z => z.wir).platz}` : ''; },
   start(buehne) {
-    let st, seite = 'elf', wahl = null, stopp = null, zug = null, gezogen = false;   // wahl = angetippter Spieler (id)
+    let st, seite = 'elf', statWas = 'tore', wahl = null, stopp = null, zug = null, gezogen = false;   // wahl = angetippter Spieler (id)
     const sichern = () => speicher.schreib(standKey(st.verein), st);
     const S = id => mgr.spieler(st, id), plaetze = () => FORMATIONEN[st.formation].split(' '), wir = () => mgr.verein(st, st.verein).name;
     const rand = { T: [50, 91], A: 73, M: 45, S: 16 };
@@ -62,6 +62,7 @@ spiele.manager = {
           <div><h3>Verkaufen</h3><p class="leise">Du bekommst 80 % vom Marktwert.</p>${st.kader.filter(id => !eigene[id]).sort((a, b) => mgr.staerke(st, b) - mgr.staerke(st, a)).map(id => zeile(id, `, ${mgr.geld(mgr.wert(st, id) * .8)}`, 'data-verkauf')).join('')}</div></div>`;
       },
       tabelle: () => `<div class="zwei"><div><h3>Deine Saison</h3>${tabellenHtml(mgr.rangliste(st), true)}<div class="wahl" style="margin-top:16px"><button data-tun="vonvorn">Ganz neu anfangen</button></div></div><div><h3>${st.tag ? `Ergebnisse vom ${st.tag}. Spieltag` : 'Noch kein Spieltag gespielt'}</h3>${partien(st.ergebnisse)}</div></div>`,
+      spieler: () => statistikSeite(st, statWas),
       europa() {
         const e = st.europa;
         if (!e) return '<div class="schmal"><h3>Diese Saison ohne Europapokal</h3><p>Werde in der Liga Vierter oder besser, dann spielst du nächste Saison in der Champions League. Platz 5 und 6 reichen für die Europa League.</p></div>';
@@ -83,7 +84,7 @@ spiele.manager = {
     function male() {
       const rollen = sel => { const el = buehne.querySelector(sel); return el ? el.scrollTop : 0; }, oben = [rollen('.mgin'), rollen('.bank')];
       $('info').textContent = `Saison ${st.saison}, Kasse ${mgr.geld(st.geld)}`;
-      buehne.innerHTML = `<div class="mg"><div class="reiter">${[['elf', 'Aufstellung'], ['kader', 'Training'], ['markt', 'Transfers'], ['gelaende', 'Verein'], ['tabelle', 'Tabelle'], ['europa', 'Europa']].map(([k, n]) => `<button data-seite="${k}" class="${k === seite ? 'an' : ''}">${n}</button>`).join('')}
+      buehne.innerHTML = `<div class="mg"><div class="reiter">${[['elf', 'Aufstellung'], ['kader', 'Training'], ['markt', 'Transfers'], ['gelaende', 'Verein'], ['tabelle', 'Tabelle'], ['spieler', 'Spieler'], ['europa', 'Europa']].map(([k, n]) => `<button data-seite="${k}" class="${k === seite ? 'an' : ''}">${n}</button>`).join('')}
         <button class="k anpfeifen" data-tun="anpfiff"><b>Anpfiff</b><small>${naechstesSpielText()}</small></button></div><div class="mgin">${seiten[seite]()}</div></div>`;
       buehne.querySelector('.mgin').scrollTop = oben[0];
       if (buehne.querySelector('.bank')) { buehne.querySelector('.bank').scrollTop = oben[1]; zeigeMoeglich(st.elf.includes(wahl) ? null : wahl); }
@@ -151,8 +152,8 @@ spiele.manager = {
 
     // ---------- Training ----------
     function spielerDialog(id) {
-      const s = S(id), w = mgr.werte(st, id), platz = mgr.heimat(s), plus = st.plus[id] || {};
-      dialog(`<div class="steckbrief"><div>${managerBild(s)}</div><div><h2>${sicher(s.name)}</h2><p>${POSITION[s.pos]}, ${ausbau.alter(st, id)} Jahre, ${ausbau.entwicklung(ausbau.alter(st, id))}</p><p>Marktwert ${mgr.geld(mgr.wert(st, id))} Stärke <b>${mgr.staerke(st, id)}</b></p><p>Fitness ${Math.round(mgr.fit(st, id))} von 100${(st.serie[id] || 0) > 2 ? `, ${st.serie[id]} Spiele in Folge` : ''}</p><p class="leise">${['T', 'A', 'M', 'S'].map(p => `${POSITION[p]} ${Math.round(mgr.staerkeAuf(st, id, p))}`).join(', ')}</p></div></div>
+      const s = S(id), w = mgr.werte(st, id), platz = mgr.heimat(s), plus = st.plus[id] || {}, z = statistik.gesamt(st, id);
+      dialog(`<div class="steckbrief"><div>${managerBild(s)}</div><div><h2>${sicher(s.name)}</h2><p>${POSITION[s.pos]}, ${ausbau.alter(st, id)} Jahre, ${ausbau.entwicklung(ausbau.alter(st, id))}</p><p>Marktwert ${mgr.geld(mgr.wert(st, id))} Stärke <b>${mgr.staerke(st, id)}</b></p>${z[0] ? `<p>Diese Saison: ${z[0]} ${z[0] === 1 ? 'Spiel' : 'Spiele'}, ${z[1]} ${z[1] === 1 ? 'Tor' : 'Tore'}, ${z[2]} ${z[2] === 1 ? 'Vorlage' : 'Vorlagen'}</p>` : ''}<p>Fitness ${Math.round(mgr.fit(st, id))} von 100${(st.serie[id] || 0) > 2 ? `, ${st.serie[id]} Spiele in Folge` : ''}</p><p class="leise">${['T', 'A', 'M', 'S'].map(p => `${POSITION[p]} ${Math.round(mgr.staerkeAuf(st, id, p))}`).join(', ')}</p></div></div>
         <p>Noch <b>${st.einheiten}</b> Trainingseinheiten. Fett ist, was auf seiner Position zählt.</p>
         ${Object.keys(WERTE).filter(k => platz === 'T' ? !['schuss', 'dribbling'].includes(k) : k !== 'halten').map(k => `<div class="regler"><span class="${GEWICHT[platz][k] ? 'fett' : ''}">${WERTE[k]}</span><span class="balken"><i style="width:${w[k]}%"></i></span><b>${w[k]}${plus[k] ? `<small class="${plus[k] < 0 ? 'minus' : ''}">${plus[k] > 0 ? '+' : '−'}${Math.abs(plus[k])}</small>` : ''}</b><button class="k" data-lerne="${k}" ${mgr.kannTrainieren(st, id, k) ? '' : 'disabled'} aria-label="${WERTE[k]} trainieren">+</button></div>`).join('')}
         <div class="wahl" style="margin-top:12px"><button data-lerne="pause" ${st.einheiten && mgr.fit(st, id) < 100 ? '' : 'disabled'}>Erholen: +25 Fitness für 1 Einheit</button></div>`, [['Fertig', male, true]]);
@@ -169,16 +170,19 @@ spiele.manager = {
     // ---------- Liveticker ----------
     function ticker(sp) {
       const ereignisse = [], heimName = mgr.verein(st, sp.h).name, gastName = mgr.verein(st, sp.g).name, dort = mgr.verein(st, sp.heim ? sp.g : sp.h), pl = plaetze();
-      const tore = [...Array(sp.a).fill('h'), ...Array(sp.b).fill('g')].map(s => ({ min: ganz(2, 90), s }));
       // Wer gut schießt und weiter vorne spielt, trifft öfter
       const lose = st.elf.map((id, i) => ({ T: 0, A: 1, M: 3, S: 6 }[pl[i]]) * Math.max(.2, (mgr.werte(st, id).schuss - 30) / 40)), alleLose = lose.reduce((a, b) => a + b, 0);
       const schuetze = () => { let r = Math.random() * alleLose, i = 0; while (i < 10 && (r -= lose[i]) > 0) i++; return S(st.elf[i]); };
       const ihr = dort.spieler ? dort.spieler.filter(s => 'MS'.includes(s.pos)) : null, gegner = () => ihr ? eins(ihr).name : `Der Stürmer von ${dort.name}`;
-      tore.forEach(t => { const unser = (t.s === 'h') === sp.heim, wer = unser ? schuetze() : ihr && eins(ihr); ereignisse.push({ min: t.min, tor: t.s, wer, text: `Tor für ${unser && st.verein === 'vfb' ? 'den VfB' : unser ? wir() : dort.name}!${wer ? ` ${wer.name} trifft.` : ''}` }); });
-      const farbe = [() => `${schuetze().name} zieht ab, knapp drüber.`, () => 'Ecke für uns, die Abwehr klärt.', () => `Starke Parade von ${S(st.elf[0]).name}.`, () => `${gegner()} schießt an den Pfosten.`, () => 'Die Kurve singt.', () => `Gelbe Karte für ${gegner().replace('Der Stürmer', 'einen Verteidiger')}.`, () => `${schuetze().name} mit einem Hackentrick. Das Stadion tobt.`, () => 'Ein Hund läuft aufs Feld. Er ist schneller als alle anderen.', () => `${dort.name} drückt jetzt.`];
+      const heisst = id => S(id).name, fuer = e => (e.seite === 'h') === sp.heim ? (st.verein === 'vfb' ? 'den VfB' : wir()) : dort.name;
+      sp.ereignisse.forEach(e => {
+        const text = e.art !== 'tor' ? `${e.art === 'rot' ? 'Rote' : 'Gelbe'} Karte für ${heisst(e.wer)}.` : `Tor für ${fuer(e)}!${e.wer ? ` ${heisst(e.wer)} trifft.` : ''}${e.vorlage ? ` Vorlage: ${heisst(e.vorlage)}.` : ''}`;
+        ereignisse.push({ min: e.min, text, karte: e.art !== 'tor' && e.art, ...(e.art === 'tor' && { tor: e.seite, wer: e.wer && S(e.wer) }) });
+      });
+      const farbe = [() => `${schuetze().name} zieht ab, knapp drüber.`, () => 'Ecke für uns, die Abwehr klärt.', () => `Starke Parade von ${S(st.elf[0]).name}.`, () => `${gegner()} schießt an den Pfosten.`, () => 'Die Kurve singt.', () => `${schuetze().name} mit einem Hackentrick. Das Stadion tobt.`, () => 'Ein Hund läuft aufs Feld. Er ist schneller als alle anderen.', () => `${dort.name} drückt jetzt.`];
       const muede = st.elf.filter(id => mgr.fit(st, id) < 55);
       if (muede.length) farbe.push(() => `${S(eins(muede)).name} ist platt und braucht bald eine Pause.`);
-      mische(farbe).slice(0, 7).forEach(f => ereignisse.push({ min: ganz(1, 90), text: f() }));
+      mische(farbe).slice(0, 5).forEach(f => ereignisse.push({ min: ganz(1, 90), text: f() }));
       ereignisse.push({ min: 45.5, text: 'Halbzeit.' }, { min: 91, text: 'Abpfiff!', ende: true });
 
       stopp = liveticker(buehne, {
@@ -207,9 +211,9 @@ spiele.manager = {
       sichern(); ticker(sp);
     }
     function abschluss() {
-      const p = mgr.rangliste(st).find(z => z.wir).platz, praemie = Math.max(3, 21 - p);
+      const p = mgr.rangliste(st).find(z => z.wir).platz, praemie = Math.max(3, 21 - p), [koenig] = statistik.beste(st, 'tore', 1);
       const text = p === 1 ? 'Deutscher Meister! Die Schale gehört dir.' : p <= 4 ? 'Das reicht für die Champions League.' : p <= 6 ? 'Du spielst nächstes Jahr in der Europa League.' : p <= 15 ? 'Klasse gehalten.' : 'Das war knapp. Der Vorstand gibt dir noch eine Chance.';
-      dialog(`<h2>Platz ${p}</h2><p>${text}</p><p>Für die neue Saison bekommst du ${praemie} Mio.</p>`, [['Neue Saison', () => { if (p === 1) st.titel++; st.geld += praemie; st = mgr.neueSaison(st); seite = 'elf'; sichern(); male(); jahresbericht(); }, true]]);
+      dialog(`<h2>Platz ${p}</h2><p>${text}</p>${koenig ? `<p>Torschützenkönig ist <b>${sicher(S(koenig[0]).name)}</b> (${sicher(statistik.vereinVon(st, koenig[0]))}) mit ${koenig[1][1]} Toren.</p>` : ''}<p>Für die neue Saison bekommst du ${praemie} Mio.</p>`, [['Neue Saison', () => { if (p === 1) st.titel++; st.geld += praemie; st = mgr.neueSaison(st); seite = 'elf'; sichern(); male(); jahresbericht(); }, true]]);
     }
     function jahresbericht() {
       const b = st.bericht, t = b && st.talente[b.talent];
@@ -248,7 +252,8 @@ spiele.manager = {
       const b = e.target.closest('button');
       if (!b || gezogen || !buehne.querySelector('.mg') || b.closest('.ticker')) return;
       const d = b.dataset;
-      if (d.seite) { seite = d.seite; wahl = null; buehne.querySelector('.mgin').scrollTop = 0; }
+      if (d.stat) statWas = d.stat;
+      else if (d.seite) { seite = d.seite; wahl = null; buehne.querySelector('.mgin').scrollTop = 0; }
       else if (d.id) tippe(d.id);
       else if (d.form) { st.formation = d.form; wahl = null; mgr.beste(st); }
       else if (d.taktik) st.taktik = d.taktik;
@@ -266,7 +271,7 @@ spiele.manager = {
       } else if (d.verkauf) {
         const s = S(d.verkauf), w = mgr.wert(st, s.id) * .8, rest = st.kader.filter(i => i !== s.id);
         if (rest.length < 14 || !rest.some(i => S(i).pos === 'T')) return dialog('<h2>Geht nicht</h2><p>Du brauchst mindestens 14 Spieler und einen Torwart.</p>', [['Verstanden', null, true]]);
-        return dialog(`<h2>${sicher(s.name)} verkaufen?</h2><p>Du bekommst ${mgr.geld(w)}</p>`, [['Verkaufen', () => { st.geld += w; st.kader = rest; delete st.plus[s.id]; delete st.talente[s.id]; if (st.elf.includes(s.id)) mgr.beste(st); sichern(); male(); }, true], ['Abbrechen']]);
+        return dialog(`<h2>${sicher(s.name)} verkaufen?</h2><p>Du bekommst ${mgr.geld(w)}</p>`, [['Verkaufen', () => { st.geld += w; st.kader = rest; delete st.plus[s.id]; delete st.talente[s.id]; if (!spieler[s.id]) delete st.stat[s.id]; if (st.elf.includes(s.id)) mgr.beste(st); sichern(); male(); }, true], ['Abbrechen']]);
       } else if (d.tun === 'anpfiff') return anpfiff();
       else return;
       sichern(); male();

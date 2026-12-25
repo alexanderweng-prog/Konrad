@@ -95,6 +95,10 @@ tr.wir td{background:var(--rot);color:#fff;font-weight:700;border-color:var(--ro
 .reihe.an{background:var(--gelb)}.reihe.drueber{background:var(--beton)}
 .zugbild{position:fixed;left:0;top:0;width:64px;z-index:30;pointer-events:none;border:3px solid var(--gelb);border-radius:8px;overflow:hidden}
 .reiter .anpfeifen{line-height:1.1;padding:5px 16px;text-align:left;background:var(--rot)}
+.kaertchen{display:inline-block;width:12px;height:17px;border-radius:2px;background:var(--gelb);outline:1px solid #0003;margin:0 5px 0 4px;vertical-align:-3px}.kaertchen.rot{background:var(--rot)}
+.reihe .s{white-space:nowrap}
+.rang{width:28px;text-align:right;color:var(--grau)}.reihe.wir{background:#ffe1e4}
+.statistik td:first-child,.statistik th:first-child{text-align:left}.statistik td:nth-child(2),.statistik th:nth-child(2){text-align:right;width:auto}
 .anpfeifen b{display:block}.anpfeifen small{font-size:14px;font-weight:500}
 .regler{display:flex;align-items:center;gap:10px;min-height:48px}
 .regler>span:first-child{width:104px}.regler .fett{font-weight:800}

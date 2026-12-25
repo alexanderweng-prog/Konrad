@@ -30,6 +30,7 @@ const HILFE = {
     '<b>Transfers:</b> Hier kaufst und verkaufst du Spieler. Junge Spieler sind teurer, weil sie noch besser werden.',
     '<b>Verein:</b> Bau dein Stadion, die Trainingsplätze, den Fanshop und mehr aus. Das bringt Geld und bessere Spieler.',
     'Tipp oben rechts auf <b>Anpfiff</b>. Dann läuft das Spiel.',
+    '<b>Spieler:</b> Hier siehst du, wer in der Liga die meisten Tore, Vorlagen und Karten hat.',
     '<b>Europa:</b> Zwischen den Ligaspielen kommt die Champions League. Dafür musst du in der Liga Vierter oder besser werden.',
   ], [
     'Du kannst mehrere Vereine trainieren. Jeder hat seinen eigenen Spielstand.',
