@@ -21,7 +21,8 @@ Den Port kannst du in `compose.yaml` ändern, falls 8097 belegt ist.
 |---|---|
 | `bilder/wappen.png` | Wappen auf der Startseite |
 | `bilder/maskottchen.png` | Figur auf der Startseite und in den Lernspielen (ohne Datei: ein Fuchs), am besten mit durchsichtigem Hintergrund |
-| `ton/hymne.mp3` | Vereinshymne, spielt nach einem VfB-Sieg beim nächsten Öffnen |
+| `ton/hymne.m4a` oder `ton/hymne.mp3` | Vereinshymne, spielt nach einem VfB-Sieg beim nächsten Öffnen |
+| `ton/trost.m4a` oder `ton/trost.mp3` | Trostlied, spielt nach einer Niederlage beim nächsten Öffnen |
 | `bilder/spieler/<id>.jpg` | Spielerfoto, hochkant etwa 300 × 330 Pixel |
 
 Alle Datei-Namen stehen in `bilder/spieler/LISTE.csv`, z. B. `vfb-deniz-undav.jpg`. Fehlt ein Foto, zeigt die App einen Umriss im Vereinstrikot.

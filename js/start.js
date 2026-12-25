@@ -94,6 +94,6 @@ bildOder($('wappen'), 'bilder/wappen.png', '');
 for (const id of Object.keys(profil.sticker)) if (!spieler[id]) delete profil.sticker[id];
 zeichneStart();
 tabelleLaden();
-siegFeiern();
-document.addEventListener('visibilitychange', () => { if (!document.hidden) siegFeiern(); });
+spielMelden();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) spielMelden(); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });

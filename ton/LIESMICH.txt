@@ -1,2 +1,4 @@
-Hier die Vereinshymne als hymne.mp3 ablegen (genau dieser Name).
-Ohne Datei spielt die App eine eigene kurze Siegesfanfare.
+Hier die zwei Lieder ablegen, genau mit diesen Namen (.m4a von iTunes oder .mp3):
+  hymne.m4a  läuft nach einem VfB-Sieg
+  trost.m4a  läuft nach einer Niederlage
+Fehlt eine Datei, spielt die App eine eigene kurze Melodie.

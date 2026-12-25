@@ -10,7 +10,8 @@
 - [x] Kader 2026/27 nach den Listen der Sportschau, 559 Spieler
 - [x] Elfmeter: Schütze und Torwart wählbar
 - [x] Nach einem VfB-Sieg feiert die App beim nächsten Öffnen
-- [ ] Vereinshymne als `ton/hymne.mp3` ablegen
+- [ ] Vereinshymne als `ton/hymne.m4a` ablegen (Kauf bei iTunes: «Für immer VfB»)
+- [ ] Trostlied als `ton/trost.m4a` ablegen (Kauf bei iTunes: «Kopf hoch Stuttgart»)
 - [x] Repo auf privat gestellt (Wappen, Maskottchen, Fotos)
 - [ ] Auf den Home-Server bringen, Zugangsschutz einrichten, auf dem iPad testen
 - [x] Privates GitHub-Repo angelegt (Konrad)
