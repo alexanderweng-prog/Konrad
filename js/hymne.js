@@ -3,7 +3,6 @@
 
 const hymne = {
   spieler: null,
-  /** iPads erlauben Musik erst nach einem Fingertipp, darum gibt es den Knopf im Dialog. */
   async start(lied, zuEnde) {
     const a = hymne.spieler = hymne.spieler || new Audio();
     a.onended = zuEnde;
@@ -44,11 +43,22 @@ async function spielMelden() {
 
   profil.gefeiert = letztes.matchID;
   profilSichern();
-  const sieg = wir > die, lied = sieg ? 'hymne' : 'trost', name = sieg ? 'Hymne' : 'Lied';
+  const sieg = wir > die, lied = sieg ? 'hymne' : 'trost';
   const text = `<div class="sieg"><div>${$('maskottchen').innerHTML}</div><div><h2>${sieg ? 'Der VfB hat gewonnen!' : 'Kopf hoch! Diesmal hat es nicht gereicht.'}</h2><p class="ergebnis">${wir}:${die}</p><p>gegen ${sicher(gegner.shortName || gegner.teamName)}, ${sicher(letztes.leagueName.replace(/ \d{4}\/\d{4}$/, '').replace(/^1\. Fu(ß|ss)ball-/, ''))}</p></div></div>`;
-  const laeuft = () => dialog(text, [[`${name} stoppen`, hymne.stopp, true]]);
+  dialog(text, [['Schließen', hymne.stopp, true]]);
+  if (!profil.ton) return;
   const zu = () => { $('dialog').hidden = true; };
-  dialog(text, [[`${name} abspielen`, () => { laeuft(); hymne.start(lied, zu); }, true], ['Schließen']]);
-  // Bei eingeschaltetem Ton direkt losspielen, wo der Browser es erlaubt
-  if (profil.ton) hymne.start(lied, zu).then(laeuft).catch(() => { });
+  hymne.start(lied, zu).catch(() => beimErstenTipp(() => hymne.start(lied, zu).catch(() => { })));
+}
+
+/** iPads erlauben Musik erst nach einem Fingertipp: Der erste Tipp irgendwo startet das Lied und löst sonst nichts aus. */
+function beimErstenTipp(tun) {
+  const arten = ['touchend', 'click'];
+  const tipp = e => {
+    e.preventDefault();
+    e.stopPropagation();
+    arten.forEach(art => document.removeEventListener(art, tipp, true));
+    tun();
+  };
+  arten.forEach(art => document.addEventListener(art, tipp, { capture: true, passive: false }));
 }
