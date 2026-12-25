@@ -26,13 +26,15 @@ const HILFE = {
     'Such dir den VfB aus. Oder gründe deinen <b>eigenen Verein</b> mit Name und Farben.',
     '<b>Aufstellung:</b> Zieh einen Spieler mit dem Finger auf einen anderen Platz. Von der Bank ziehst du ihn zur Seite aufs Feld.',
     '<b>Training:</b> Tipp auf einen Spieler und dann auf das Plus, zum Beispiel bei Schuss. Dort kannst du auch eigene Spieler erfinden.',
-    '<b>Transfers:</b> Hier kaufst und verkaufst du Spieler.',
+    '<b>Transfers:</b> Hier kaufst und verkaufst du Spieler. Junge Spieler sind teurer, weil sie noch besser werden.',
+    '<b>Verein:</b> Bau dein Stadion, die Trainingsplätze, den Fanshop und mehr aus. Das bringt Geld und bessere Spieler.',
     'Tipp oben rechts auf <b>Anpfiff</b>. Dann läuft das Spiel.',
     '<b>Europa:</b> Zwischen den Ligaspielen kommt die Champions League. Dafür musst du in der Liga Vierter oder besser werden.',
   ], [
     'Jeder Spieler ist nur auf seiner richtigen Position voll stark. Ein gelber Ring heißt: Er spielt woanders.',
     'Wer oft hintereinander spielt, wird immer schneller müde und schwächer. Gib ihm eine Pause!',
-    'Spieler bis 21 Jahre lernen beim Training doppelt so schnell.',
+    'Spieler bis 21 Jahre lernen doppelt so schnell. Ab 31 werden sie jede Saison etwas schwächer.',
+    'Fanshop und Stadion bringen nach jedem Spiel mehr Geld. Damit lohnt es sich anzufangen.',
     'Keine Lust auf Tüfteln? Tipp auf <b>Beste Elf</b> und beim Training auf <b>Trainer entscheiden lassen</b>.',
   ], 'Spielen'],
   elfmeter: ['Elfmeterpokal', 'Du schießt Elfmeter und hältst sie auch. Gewinnst du vier Runden, gehört dir der Pokal.', [

@@ -306,6 +306,13 @@ button.stk.an{outline:5px solid var(--rot)}
 }
 @media (prefers-reduced-motion:reduce){.kerl.huepf,.herz{animation:none}}
 
+.gelaende{display:block;width:100%;max-width:760px;margin:0 auto 12px;border-radius:6px}
+.anlagen{display:grid;grid-template-columns:repeat(auto-fill,minmax(280px,1fr));gap:14px}
+.anlage{border:2px solid #d5d9df;border-radius:6px;padding:10px 14px 14px}
+.anlage .k{margin-top:8px;width:100%}
+.stufen{display:flex;gap:5px;margin-bottom:6px}.stufen i{flex:1;height:10px;border-radius:5px;background:var(--beton)}.stufen i.an{background:var(--rasen)}
+.regler b small.minus{color:var(--dunkelrot)}
+
 /* Hilfe */
 .hilfeknopf{position:absolute;left:262px;top:0;height:24%;min-height:36px;padding:0 18px;background:var(--rot);color:#fff;font-weight:700;border-radius:0 0 6px 6px}
 .hilfe{position:absolute;inset:0;display:grid;grid-template-columns:230px 1fr;background:#fff}

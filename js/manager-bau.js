@@ -33,7 +33,7 @@ const farbwahl = (farben, art, wert) => `<div class="farben">${farben.map(f => `
 
 /** Editor für einen eigenen Spieler. fertig(id oder null) wird am Ende aufgerufen. */
 function spielerBauen(buehne, farben, id, fertig) {
-  const alt = eigene[id], s = alt ? JSON.parse(JSON.stringify(alt)) : { name: '', nr: 10, pos: 'S', aussehen: { haut: HAUTFARBEN[1], haar: HAARFARBEN[1], frisur: 'kurz' }, werte: { schuss: 75, dribbling: 75, pass: 70, abwehr: 55, kopfball: 65, tempo: 75, halten: 15 } };
+  const alt = eigene[id], s = alt ? JSON.parse(JSON.stringify(alt)) : { name: '', nr: 10, pos: 'S', alter: 17, aussehen: { haut: HAUTFARBEN[1], haar: HAARFARBEN[1], frisur: 'kurz' }, werte: { schuss: 75, dribbling: 75, pass: 70, abwehr: 55, kopfball: 65, tempo: 75, halten: 15 } };
   const sichtbar = () => Object.keys(WERTE).filter(k => s.pos === 'T' ? !['schuss', 'dribbling'].includes(k) : k !== 'halten');
   const rest = () => (s.pos === 'T' ? PUNKTE - 60 : PUNKTE) - sichtbar().reduce((n, k) => n + s.werte[k], 0);
   function angleichen() {                                    // beim Wechsel ins Tor oder heraus passende Startwerte
@@ -45,6 +45,7 @@ function spielerBauen(buehne, farben, id, fertig) {
         <div class="knoepfe"><button class="k rot" data-tun="fertig">Speichern</button><button class="k" data-tun="abbruch">Abbrechen</button>${alt ? '<button class="k" data-tun="weg">Löschen</button>' : ''}</div></div>
       <div><h3>Name und Nummer</h3><div class="einnaehen"><input id="bName" maxlength="18" placeholder="Zum Beispiel ${sicher(profil.name)}" value="${sicher(s.name)}" aria-label="Name"><input id="tNr" inputmode="numeric" maxlength="2" value="${s.nr}" aria-label="Rückennummer"></div>
         <h3>Position</h3><div class="wahl">${['T', 'A', 'M', 'S'].map(p => `<button data-setze="pos" data-wert="${p}" class="${p === s.pos ? 'an' : ''}">${POSITION[p]}</button>`).join('')}</div>
+        <h3>Alter</h3><div class="wahl">${[17, 20, 24, 28, 32].map(a => `<button data-setze="alter" data-wert="${a}" class="${a === (s.alter || 18) ? 'an' : ''}">${a}</button>`).join('')}</div><p class="leise">Junge Spieler lernen schneller. Ältere bauen irgendwann ab.</p>
         <h3>Spielwerte</h3><p class="leise">Noch <b>${rest()}</b> Punkte zu verteilen. Fett gedruckt ist, was auf seiner Position zählt.</p>
         ${sichtbar().map(k => `<div class="regler"><span class="${GEWICHT[s.pos][k] ? 'fett' : ''}">${WERTE[k]}</span><button class="k" data-minus="${k}" aria-label="${WERTE[k]} weniger">−</button><span class="balken"><i style="width:${s.werte[k]}%"></i></span><b>${s.werte[k]}</b><button class="k" data-plus="${k}" ${rest() > 0 && s.werte[k] < WERT_MAX ? '' : 'disabled'} aria-label="${WERTE[k]} mehr">+</button></div>`).join('')}
         <h3>Frisur</h3><div class="wahl">${Object.entries(FRISURNAMEN).map(([k, n]) => `<button data-setze="frisur" data-wert="${k}" class="${k === s.aussehen.frisur ? 'an' : ''}">${n}</button>`).join('')}</div>
@@ -60,6 +61,7 @@ function spielerBauen(buehne, farben, id, fertig) {
     if (d.plus) s.werte[d.plus] = Math.min(WERT_MAX, s.werte[d.plus] + Math.min(5, rest()));
     else if (d.minus) s.werte[d.minus] = Math.max(WERT_MIN, s.werte[d.minus] - 5);
     else if (d.setze === 'pos') { s.pos = d.wert; angleichen(); }
+    else if (d.setze === 'alter') s.alter = +d.wert;
     else if (d.setze) s.aussehen[d.setze] = d.wert;
     else if (d.tun === 'abbruch') return fertig(null);
     else if (d.tun === 'weg') return dialog(`<h2>${sicher(alt.name)} löschen?</h2><p>Er ist dann aus allen Mannschaften weg.</p>`, [['Löschen', () => { delete eigene[id]; eigeneSichern(); fertig(null); }, true], ['Abbrechen']]);

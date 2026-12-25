@@ -19,7 +19,7 @@
 - [x] «Wer bin ich?», Trikot-Designer, Fritzle zum Kümmern, Countdown und Tor-Alarm
 - [ ] Tor-Alarm und Fanradio beim nächsten Spiel testen (9. Januar, Augsburg)
 - [ ] Weitere Ideen: Tippspiel gegen Fritzle oder die Familie, Fankurve mit Geräuschen, Reporter mit eigener Aufnahme, VfB-Zeitreise, Fan-Rang mit Abzeichen
-- [x] Manager nach Julians Ideen: Ziehen, volle Stärke nur auf der richtigen Position, eigener Spieler und Verein, Spielwerte mit Training, Müdigkeit, Champions League und Europa League
+- [x] Manager nach Julians Ideen: Ziehen, volle Stärke nur auf der richtigen Position, eigener Spieler und Verein, Spielwerte mit Training, Müdigkeit, Champions League und Europa League, Vereinsausbau, Alter, Talente
 - [x] Quartett mit Kilometern und drei Stufen, Abwehrschlacht schwerer
 - [ ] Rückmeldungen aus dem Test einarbeiten
 

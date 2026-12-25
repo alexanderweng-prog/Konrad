@@ -30,14 +30,14 @@ const mgr = {
   geld: x => `${x.toFixed(1).replace('.', ',')} Mio.`,
   verein: (st, id) => id === 'eigen' ? st.eigen : vereine[id] || EUROPA_TEAMS[id],
   /** Spieler mit allem, was die Anzeige braucht; eigene Spieler gehören zum Verein des Spielstands. */
-  spieler: (st, id) => eigene[id] ? { ...eigene[id], id, eigen: true, verein: mgr.verein(st, st.verein) } : spieler[id],
-  gibtEs: id => !!(eigene[id] || spieler[id]),
+  spieler(st, id) { const s = eigene[id] || st.talente[id]; return s ? { ...s, id, eigen: true, verein: mgr.verein(st, st.verein) } : spieler[id]; },
+  gibtEs: (st, id) => !!(eigene[id] || st.talente[id] || spieler[id]),
   heimat: s => s.pos === 'X' ? 'M' : s.pos,
   summe: (werte, platz) => Object.entries(GEWICHT[platz]).reduce((n, [k, g]) => n + werte[k] * g, 0),
 
   /** Grundwerte eines echten Spielers: aus Stärke und Position, mit fester persönlicher Note. */
-  grund(id) {
-    if (eigene[id]) return eigene[id].werte;
+  grund(st, id) {
+    if (eigene[id] || st.talente[id]) return (eigene[id] || st.talente[id]).werte;
     if (grundwerte.has(id)) return grundwerte.get(id);
     const s = spieler[id], platz = mgr.heimat(s), w = {};
     let h = [...id].reduce((n, z) => (n * 33 + z.charCodeAt(0)) >>> 0, 5);
@@ -48,8 +48,8 @@ const mgr = {
     return w;
   },
   werte(st, id) {
-    const w = { ...mgr.grund(id) }, plus = st.plus[id];
-    for (const k in plus) w[k] = Math.min(99, w[k] + plus[k]);
+    const w = { ...mgr.grund(st, id) }, plus = st.plus[id];
+    for (const k in plus) w[k] = klemme(w[k] + plus[k], 5, 99);
     return w;
   },
   /** Stärke auf einem Platz ohne Müdigkeit. Voll nur auf der eigenen Position. */
@@ -61,11 +61,12 @@ const mgr = {
   fit: (st, id) => st.fit[id] ?? 100,
   /** Was ein Spieler gerade wirklich bringt: Stärke auf dem Platz mal Fitness. */
   leistung: (st, id, platz) => mgr.staerkeAuf(st, id, platz) * (.75 + .25 * mgr.fit(st, id) / 100),
-  wert: (st, id) => Math.round(25 * 1.13 ** (mgr.staerke(st, id) - 50)) / 100,       // Marktwert in Mio.
+  /** Marktwert in Mio.: Stärke und Alter zählen. */
+  wert: (st, id) => Math.round(25 * 1.13 ** (mgr.staerke(st, id) - 50) * ausbau.preisfaktor(ausbau.alter(st, id))) / 100,
 
   /** Neuer Spielstand: mit dem VfB oder mit einem eigenen Verein, der den Tabellenletzten ersetzt. */
   neu(eigenerVerein) {
-    const st = { verein: 'vfb', geld: 10, saison: 0, titel: 0, euroTitel: 0, plus: {}, formation: '4-4-2', taktik: 'ausgeglichen' };
+    const st = { verein: 'vfb', geld: 10, saison: 0, titel: 0, euroTitel: 0, plus: {}, talente: {}, seit: {}, anlagen: {}, konkurrenz: 0, formation: '4-4-2', taktik: 'ausgeglichen' };
     if (eigenerVerein) {
       const letzter = [...ligen[0].vereine].sort((a, b) => a.tab[0] - b.tab[0])[0];
       Object.assign(st, { verein: 'eigen', eigen: eigenerVerein, ersetzt: letzter.id, geld: 20 });
@@ -76,20 +77,27 @@ const mgr = {
   },
   /** Ältere Spielstände ergänzen und den Kader mit den eigenen Spielern abgleichen. */
   auffrischen(st) {
+    st.talente ||= {}; st.seit ||= {}; st.anlagen ||= {}; st.konkurrenz ||= 0;
     st.verein ||= 'vfb'; st.plus ||= {}; st.serie ||= {}; st.einheiten ??= 6; st.euroTitel ||= 0;
     if (!st.europa && st.saison === 1 && st.tag < 20) st.europa = europa.neu(st, 'CL');
     const vorher = st.kader.length;
-    st.kader = st.kader.filter(mgr.gibtEs);
-    for (const id in eigene) if (!st.kader.includes(id)) st.kader.push(id);
-    st.markt = st.markt.filter(mgr.gibtEs);
+    st.kader = st.kader.filter(id => mgr.gibtEs(st, id));
+    mgr.eigeneDazu(st);
+    st.markt = st.markt.filter(id => mgr.gibtEs(st, id));
     if (st.kader.length < vorher || st.elf.some(id => !st.kader.includes(id))) mgr.beste(st);
     return st;
   },
+  eigeneDazu(st) { for (const id in eigene) { st.seit[id] ??= st.saison; if (!st.kader.includes(id)) st.kader.push(id); } },
   vereineIn: st => ligen[0].vereine.map(v => v.id === st.ersetzt ? 'eigen' : v.id),
   neueSaison(alt) {
     const platz = alt.saison ? mgr.rangliste(alt).find(z => z.wir).platz : 1;
-    const st = { ...alt, saison: alt.saison + 1, tag: 0, einheiten: 8, fit: {}, serie: {}, elf: [], markt: [], ergebnisse: [], letzte: null };
-    for (const id in eigene) if (!st.kader.includes(id)) st.kader.push(id);
+    const st = { ...alt, saison: alt.saison + 1, tag: 0, einheiten: 8, bericht: null, fit: {}, serie: {}, elf: [], markt: [], ergebnisse: [], letzte: null };
+    mgr.eigeneDazu(st);
+    if (alt.saison) {
+      st.bericht = ausbau.jahreswechsel(st);
+      // Wer oft oben steht, bekommt stärkere Gegner; wer unten steht, schwächere
+      st.konkurrenz = klemme(st.konkurrenz + (platz <= 2 ? 1.2 : platz >= 10 ? -1 : 0), 0, 8);
+    }
     const ids = mgr.vereineIn(st);
     st.tabelle = Object.fromEntries(ids.map(v => [v, { sp: 0, pkt: 0, tore: 0, gegen: 0 }]));
     st.plan = mgr.spielplan(mische(ids));
@@ -117,20 +125,19 @@ const mgr = {
     st.elf = elf;
   },
   neuerMarkt(st) {
-    const drin = new Set(st.kader), alle = Object.values(spieler).filter(s => !drin.has(s.id));
+    const drin = new Set(st.kader), alle = Object.values(spieler).filter(s => !drin.has(s.id) && !ausbau.zuAlt(st, s.id));
     const bezahlbar = mische(alle.filter(s => mgr.wert(st, s.id) <= st.geld)).sort((a, b) => b.staerke - a.staerke);
     // ein paar bezahlbare gute, dazu zufällige aus der ganzen Liga
     st.markt = [...new Set([...mische(bezahlbar.slice(0, 40)).slice(0, 4), ...mische(alle.filter(s => s.staerke > 68)).slice(0, 5)].map(s => s.id))];
   },
 
   // ---------- Training ----------
-  HOECHSTENS: 15,          // so viel kann ein Wert durch Training steigen
-  kannTrainieren: (st, id, k) => st.einheiten > 0 && ((st.plus[id] || {})[k] || 0) < mgr.HOECHSTENS && mgr.werte(st, id)[k] < 95 && mgr.fit(st, id) > 43,
+  kannTrainieren: (st, id, k) => st.einheiten > 0 && ((st.plus[id] || {})[k] || 0) < ausbau.spielraum(ausbau.alter(st, id)) && mgr.werte(st, id)[k] < 95 && mgr.fit(st, id) > 43,
   /** Eine Einheit für einen Wert: junge Spieler lernen doppelt so schnell. Training macht etwas müde. */
   trainiere(st, id, k) {
     if (!mgr.kannTrainieren(st, id, k)) return false;
-    const s = mgr.spieler(st, id), jung = !s.eigen && s.geb && alter(s) <= 21, plus = st.plus[id] ||= {};
-    plus[k] = Math.min(mgr.HOECHSTENS, (plus[k] || 0) + (jung ? 2 : 1));
+    const a = ausbau.alter(st, id), plus = st.plus[id] ||= {};
+    plus[k] = Math.min(ausbau.spielraum(a), (plus[k] || 0) + ausbau.lerntempo(a));
     st.fit[id] = mgr.fit(st, id) - 3; st.einheiten--;
     return true;
   },
@@ -148,7 +155,7 @@ const mgr = {
 
   // ---------- Spiele ----------
   teamwert(st, v) {
-    if (v !== st.verein) { const w = EUROPA_TEAMS[v] ? EUROPA_TEAMS[v].wert : 61 + vereine[v].tab[0] * .45; return [w, w]; }
+    if (v !== st.verein) { const w = (EUROPA_TEAMS[v] ? EUROPA_TEAMS[v].wert : 61 + vereine[v].tab[0] * .45) + (st.konkurrenz || 0); return [w, w]; }
     const plaetze = FORMATIONEN[st.formation].split(' '), [ta, td] = TAKTIK[st.taktik];
     const summe = gew => { let s = 0, g = 0; st.elf.forEach((id, i) => { const w = gew[plaetze[i]]; s += mgr.leistung(st, id, plaetze[i]) * w; g += w; }); return s / g; };
     const zahl = p => plaetze.filter(x => x === p).length;
@@ -166,14 +173,14 @@ const mgr = {
   ermuede(st) {
     for (const id of st.kader) {
       const dabei = st.elf.includes(id), serie = st.serie[id] = dabei ? (st.serie[id] || 0) + 1 : 0;
-      st.fit[id] = klemme(mgr.fit(st, id) + (dabei ? -(ganz(3, 6) + Math.min(serie - 1, 6)) : 24), 40, 100);
+      st.fit[id] = klemme(mgr.fit(st, id) + (dabei ? -(ganz(3, 6) + Math.min(serie - 1, 6)) : ausbau.erholung(st)), 40, 100);
     }
   },
   /** Bucht unser Spiel: Geld, Müdigkeit, Trainingseinheiten. */
   abrechnen(st, { h, g, a, b }, faktor = 1) {
     const heim = h === st.verein, wir = heim ? a : b, die = heim ? b : a;
-    const praemie = ((heim ? .9 : .4) + (wir > die ? .9 : wir === die ? .3 : 0)) * faktor;
-    st.geld += praemie; st.einheiten = Math.min(12, st.einheiten + 3);
+    const praemie = ((heim ? ausbau.eintritt(st) : .4) + (wir > die ? .9 : wir === die ? .3 : 0)) * faktor + ausbau.fanartikel(st);
+    st.geld += praemie; st.einheiten = Math.min(ausbau.einheitenMax(st), st.einheiten + ausbau.einheiten(st));
     mgr.ermuede(st);
     return { h, g, a, b, heim, wir, die, praemie };
   },
