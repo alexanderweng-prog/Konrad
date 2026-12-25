@@ -35,6 +35,7 @@ const BILDER = {
   },
   elfmeter(c) { grund(c, '#7c1220'); wiese(c, 116); tor(c, 45, 22, 210, 100); figur(c, 185, 130, 78, { trikot: '#5b2d8e', hose: '#5b2d8e', haut: HAUT, arme: 'hoch', dreh: .9, handschuh: true }); ball(c, 82, 52, 15, .5); },
   manager(c) { wiese(c); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 2.5; c.strokeRect(12, 8, 276, 148); c.beginPath(); c.moveTo(150, 8); c.lineTo(150, 156); c.arc(150, 82, 28, -1.57, 4.71); c.stroke(); [[40, 82], [90, 40], [90, 124], [130, 82], [205, 50], [205, 114]].forEach(([x, y]) => { kreis(c, x, y, 11, '#fff'); c.fillStyle = '#e2001a'; c.fillRect(x - 10.4, y - 4, 20.8, 8); }); c.setLineDash([7, 6]); strich(c, [[130, 82], [170, 60], [250, 74]], 3.5, '#ffd21f'); c.setLineDash([]); },
+  fuenf(c) { wiese(c); c.strokeStyle = 'rgba(255,255,255,.6)'; c.lineWidth = 3; c.beginPath(); c.moveTo(150, 0); c.lineTo(150, 160); c.moveTo(190, 80); c.arc(150, 80, 40, 0, 7); c.stroke(); figur(c, 92, 128, 84, { ...VFB, schritt: 1.4 }); ball(c, 130, 124, 11); figur(c, 178, 142, 84, { trikot: '#1c4fb7', ring: '#ffffff', hose: '#1c4fb7', haut: HAUT, schritt: 4.2 }); figur(c, 246, 86, 66, { trikot: '#1c4fb7', ring: '#ffffff', hose: '#1c4fb7', haut: HAUT, schritt: 2 }); figur(c, 36, 82, 66, { ...VFB, schritt: 5 }); },
   abwehr(c) { wiese(c); strich(c, [[-10, 46], [120, 46], [120, 124], [310, 124]], 40, '#dcb980'); [[22, 0], [68, 10]].forEach(([x], i) => figur(c, x, 64, 46, { trikot: '#fde100', hose: '#111', haut: HAUT, schritt: i + 1 })); figur(c, 172, 92, 62); ball(c, 118, 58, 8); kreis(c, 62, 118, 18, '#ffb000'); strich(c, [[62, 116], [78, 98]], 15, '#1b1d24'); },
   torwand(c) { grund(c, '#27478c'); c.fillStyle = '#fff'; c.fillRect(50, 18, 200, 128); c.fillStyle = '#e2001a'; c.fillRect(50, 70, 200, 24); c.lineWidth = 5; c.strokeStyle = '#1b1d24'; c.strokeRect(50, 18, 200, 128); [[96, 52], [204, 112]].forEach(([x, y]) => { kreis(c, x, y, 25, '#ffd21f'); kreis(c, x, y, 21, '#14285a'); }); ball(c, 200, 110, 14); },
   hochhalten(c) { grund(c, '#8fd0ee'); wiese(c, 140); figur(c, 96, 160, 96, { ...VFB, arme: 'seite' }); ball(c, 96, 32, 19); emoji(c, '🥨', 182, 48, 44); emoji(c, '🦆', 238, 100, 44); },
@@ -59,7 +60,7 @@ spiele.spielen = {
   titel: 'Spielen',
   start(buehne) {
     buehne.innerHTML = '<div class="uebersicht spiele"></div>';
-    kacheln(buehne.firstChild, ['manager', 'elfmeter', 'quartett', 'abwehr', 'torwand', 'hochhalten', 'werbinich', 'trikot', 'fritzle']);
+    kacheln(buehne.firstChild, ['manager', 'fuenf', 'elfmeter', 'quartett', 'abwehr', 'torwand', 'hochhalten', 'werbinich', 'trikot', 'fritzle']);
   },
 };
 spiele.lernen = {

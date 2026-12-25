@@ -50,6 +50,19 @@ const HILFE = {
     'Trainiere dein Team zuerst im Liga-Manager. Dann mach einen neuen Code, damit es im Duell stärker ist.',
     'Für noch ein Spiel braucht einer von euch einen neuen Code.',
   ], 'Spielen'],
+  fuenf: ['Fünf gegen Fünf', 'Du steuerst dein Team selbst. Es gibt kein Aus und kein Abseits, der Ball prallt von der Bande ab.', [
+    'Such dein Team und den Gegner aus. Fang am besten mit <b>Leicht</b> an.',
+    '<b>Laufen:</b> Leg den linken Daumen links aufs Feld und schieb ihn in eine Richtung.',
+    'Du steuerst immer den Spieler mit dem <b>gelben Ring</b>. Du spielst nach rechts.',
+    '<b>Pass:</b> Schieb den Daumen dorthin, wo dein Mitspieler steht, und tipp auf den blauen Knopf.',
+    '<b>Schuss:</b> Halt den roten Knopf gedrückt und lass ihn los. Je länger, desto fester. Schieb dabei nach oben oder unten, um in die Ecke zu zielen.',
+    'Hat der Gegner den Ball, kannst du mit Rot <b>grätschen</b> und mit Blau den Spieler <b>wechseln</b>.',
+  ], [
+    'Geh nah ans Tor, bevor du schießt. Von weit weg hält der Torwart fast alles.',
+    'Nach einer Grätsche bist du kurz langsam. Warte, bis du ganz nah dran bist.',
+    'Lass den linken Daumen los, wenn ein Pass kommt. Dein Spieler läuft dann von selbst zum Ball.',
+    'Mit Tastatur: Pfeiltasten zum Laufen, Leertaste für Schuss, X für Pass.',
+  ], 'Spielen'],
   elfmeter: ['Elfmeterpokal', 'Du schießt Elfmeter und hältst sie auch. Gewinnst du vier Runden, gehört dir der Pokal.', [
     'Such aus, wer für den VfB schießt und wer für den VfB hält. Dann tipp auf <b>Anpfiff</b>.',
     'Schießt du, steht der Torwart vom Gegner im Tor. Du siehst ihn unten rechts.',

@@ -7,7 +7,9 @@ const standLesen = verein => speicher.lies(standKey(verein), null);
 /** Alle Bundesligisten: der VfB zuerst, dann nach der Tabelle 2025/26. */
 const zurWahl = () => [...ligen[0].vereine].sort((a, b) => (b.id === 'vfb') - (a.id === 'vfb') || a.vorjahr[0] - b.vorjahr[0]);
 const sterne = v => 1 + [30, 40, 55, 70].filter(p => v.vorjahr[1] >= p).length;
-const logo = v => v.id === 'vfb' && $('wappen').innerHTML || wappen(v);
+const logoPfad = id => `bilder/wappen/${id}.png`;
+/** Vereinswappen; fehlt das Bild oder ist es ein eigener Verein, kommt das gezeichnete Schild. */
+const logo = v => vereine[v.id] ? `<img src="${logoPfad(v.id)}" alt="" onerror="this.outerHTML=wappen(vereine['${v.id}'])">` : wappen(v);
 const PLATZTEXT = { T: 'im Tor', A: 'in der Abwehr', M: 'im Mittelfeld', S: 'im Sturm' };
 
 spiele.manager = {

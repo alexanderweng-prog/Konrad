@@ -23,6 +23,9 @@
 - [x] Quartett mit Kilometern und drei Stufen, Abwehrschlacht schwerer
 - [x] Liga-Manager: alle 18 Vereine wählbar, Stärke nach der Abschlusstabelle 2025/26
 - [x] Spielerstatistik im Liga-Manager: Tore, Vorlagen, Karten, zu null, Torschützenkönige
+- [x] Fünf gegen Fünf zum Selbersteuern
+- [ ] Fünf gegen Fünf auf dem iPad testen: Daumensteuerung, Tempo, Schwierigkeit
+- [x] Vereinswappen (`bilder/wappen/`)
 - [ ] Sperren nach Roten Karten und fünf Gelben (Idee zur Statistik)
 - [x] Duell: zu zweit am selben iPad oder mit Codes, ohne Server
 - [ ] Duell auf zwei echten Geräten testen (Code kopieren, verschicken, einfügen)
@@ -35,6 +38,6 @@
 - [ ] Chat für die Verwandtschaft: geschlossener Kreis, eigener Zugang pro Person. Braucht ein Backend mit Datenbank auf dem Home-Server.
 
 ## Ideen
-- [ ] Fussballspiel zum Selbersteuern (Ansicht von oben, zuerst 5 gegen 5)
+- [ ] Fünf gegen Fünf: zu zweit am selben iPad, Pokalmodus, eigene Spieler aus dem Manager
 - [ ] Album um 2. Bundesliga und 3. Liga erweitern
 - [ ] Lernbereich mit aktuellen Schulthemen ausbauen

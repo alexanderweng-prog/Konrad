@@ -24,9 +24,18 @@ function gesicht(a, farben, nr) {
 /** Bild eines Spielers im Manager: Foto oder gezeichnetes Gesicht. */
 const managerBild = s => s.eigen ? gesicht(s.aussehen, s.verein.farben, s.nr) : portrait(s);
 
+const SCHILDER = {   // eigene Muster in Vereinsfarben, damit man die Schilder schnell unterscheidet
+  quer: g => `<path d="M8 38h84v28H8z" fill="${g}"/>`, halb: g => `<path d="M50 8h42v50c0 28-20 42-42 52z" fill="${g}"/>`,
+  streifen: g => `<path d="M22 8h12v84l-12-10zM44 8h12v98l-6 4-6-4zM66 8h12v74l-12 10z" fill="${g}"/>`, schraeg: g => `<path d="M8 62V24l84 34c0 14-4 24-11 33z" fill="${g}"/>`,
+  sparren: g => `<path d="M8 72l42-34 42 34-8 18-34-28-34 28z" fill="${g}"/>`, kopf: g => `<path d="M8 8h84v28H8z" fill="${g}"/>`, glatt: () => '',
+};
+const VEREINSSCHILD = {
+  vfb: ['VFB', 'quer'], fcb: ['FCB', 'kopf'], bvb: ['BVB', 'streifen'], rbl: ['RBL', 'schraeg'], tsg: ['TSG', 'sparren'], lev: ['B04', 'halb'], scf: ['SCF', 'schraeg'], sge: ['SGE', 'streifen'], fca: ['FCA', 'halb'],
+  m05: ['M05', 'kopf'], fcu: ['FCU', 'quer'], bmg: ['BMG', 'sparren'], hsv: ['HSV', 'halb'], koe: ['KÖLN', 'streifen'], svw: ['SVW', 'schraeg'], s04: ['S04', 'kopf'], sve: ['SVE', 'sparren'], scp: ['SCP', 'quer'],
+};
 function wappen(v) {
-  const [f, g] = v.farben, kuerzel = v.name.split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase();
-  return `<svg class="wappenbild" viewBox="0 0 100 116" aria-hidden="true"><path d="M8 8h84v50c0 28-20 42-42 52C28 100 8 86 8 58z" fill="${f}" stroke="#1b1d24" stroke-width="5"/><path d="M10 38h80v28H10z" fill="${g}"/><text x="50" y="60" text-anchor="middle" font-size="25" font-weight="800" fill="${istDunkel(g) ? '#fff' : '#1b1d24'}">${sicher(kuerzel)}</text></svg>`;
+  const [f, g] = v.farben, [text, muster] = VEREINSSCHILD[v.id] || [v.name.split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase(), 'quer'], d = 'M8 8h84v50c0 28-20 42-42 52C28 100 8 86 8 58z';
+  return `<svg class="wappenbild" viewBox="0 0 100 116" aria-hidden="true"><path d="${d}" fill="${f}"/>${SCHILDER[muster](g)}<path d="${d}" fill="none" stroke="#1b1d24" stroke-width="5"/><text x="50" y="62" text-anchor="middle" font-size="${text.length > 3 ? 25 : 31}" font-weight="800" fill="#fff" stroke="#1b1d24" stroke-width="7" stroke-linejoin="round" paint-order="stroke">${sicher(text)}</text></svg>`;
 }
 
 const farbwahl = (farben, art, wert) => `<div class="farben">${farben.map(f => `<button data-setze="${art}" data-wert="${f}" class="${f === wert ? 'an' : ''}" style="background:${f}" aria-label="Farbe" aria-pressed="${f === wert}"></button>`).join('')}</div>`;

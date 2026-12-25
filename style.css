@@ -30,6 +30,8 @@ button:focus-visible,input:focus-visible{outline:4px solid var(--gelb);outline-o
 .kachel{position:relative;overflow:hidden;border-radius:6px;color:#fff;text-align:left;min-height:0}
 .kachel canvas{object-fit:cover;object-position:50% 20%;display:block;position:absolute;left:0;top:0;width:100%;height:calc(100% - 40px)}
 .wege .kachel canvas{height:calc(100% - 56px)}
+@media (min-width:761px){.uebersicht.spiele{grid-template-columns:repeat(4,1fr)}}
+.uebersicht.spiele .kachel:nth-child(-n+2){grid-column:span 2}
 .kachel:active{transform:scale(.97)}
 .kachel span{position:absolute;left:0;right:0;bottom:0;padding:7px 12px;background:var(--tinte);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
 .kachel b{font-size:21px;font-weight:700;white-space:nowrap}
@@ -73,6 +75,7 @@ tr.wir td{background:var(--rot);color:#fff;font-weight:700;border-color:var(--ro
 .k:disabled{opacity:.4}
 .k:active{transform:translateY(2px)}
 
+#buehne .kachel canvas{left:0;top:0;transform:none}
 /* Manager */
 .mg{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr;background:#fff}
 .reiter{display:flex;gap:4px;padding:8px 12px 0;border-bottom:4px solid var(--rot);align-items:end}

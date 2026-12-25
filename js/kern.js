@@ -115,7 +115,7 @@ function heim() {
 
 // ---------- Canvas-Schleife mit fester Spielfläche von 1000 x 650 ----------
 const B = 1000, H = 650;
-/** spiel: { schritt(dt), male(c), runter(x,y), zieh(x,y), hoch(x,y) } – gibt die Stopp-Funktion zurück. */
+/** spiel: { schritt(dt), male(c), runter(x,y,finger), zieh(x,y,finger), hoch(x,y,finger) } – gibt die Stopp-Funktion zurück. */
 function leinwand(buehne, spiel) {
   const cv = document.createElement('canvas'), c = cv.getContext('2d');
   buehne.append(cv);
@@ -133,9 +133,9 @@ function leinwand(buehne, spiel) {
     const r = cv.getBoundingClientRect();
     return [(e.clientX - r.left) / r.width * B, (e.clientY - r.top) / r.height * H];
   };
-  cv.onpointerdown = e => { e.preventDefault(); if (cv.setPointerCapture) try { cv.setPointerCapture(e.pointerId); } catch { } spiel.runter && spiel.runter(...ort(e)); };
-  cv.onpointermove = e => spiel.zieh && spiel.zieh(...ort(e));
-  cv.onpointerup = cv.onpointercancel = e => spiel.hoch && spiel.hoch(...ort(e));
+  cv.onpointerdown = e => { e.preventDefault(); if (cv.setPointerCapture) try { cv.setPointerCapture(e.pointerId); } catch { } spiel.runter && spiel.runter(...ort(e), e.pointerId); };
+  cv.onpointermove = e => spiel.zieh && spiel.zieh(...ort(e), e.pointerId);
+  cv.onpointerup = cv.onpointercancel = e => spiel.hoch && spiel.hoch(...ort(e), e.pointerId);
   window.addEventListener('resize', passe);
   passe();
   const bild = t => {
