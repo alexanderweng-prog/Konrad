@@ -83,8 +83,7 @@ tr.wir td{background:var(--rot);color:#fff;font-weight:700;border-color:var(--ro
 .elf{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;height:100%;min-height:430px}
 .platz{position:relative;background:repeating-linear-gradient(0deg,#2f8a4e 0 12.5%,#2a7f47 12.5% 25%);border:3px solid #fff;outline:3px solid #2a7f47}
 .pos{position:absolute;transform:translate(-50%,-50%);width:94px;min-height:52px;text-align:center;color:#fff;line-height:1.15;font-size:15px;font-weight:600}
-.pos i{display:block;width:38px;height:34px;margin:0 auto 2px;line-height:34px;font-style:normal;font-size:19px;font-weight:800;color:var(--tinte);
-  background:linear-gradient(#fff 34%,var(--rot) 34% 66%,#fff 66%);text-shadow:0 0 3px #fff,0 0 3px #fff,0 0 3px #fff;border-radius:7px 7px 3px 3px}
+.pos i{display:block;width:50px;height:50px;margin:0 auto 2px;border:3px solid #fff;border-radius:50%;overflow:hidden;background:#fff}
 .pos.falsch i{outline:3px solid var(--gelb)}
 .reihe{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:6px 4px;border-bottom:1px solid #d5d9df;text-align:left}
 .reihe .n{flex:1;font-weight:600;min-width:0}
@@ -106,8 +105,8 @@ tr.wir td{background:var(--rot);color:#fff;font-weight:700;border-color:var(--ro
 .minute{text-align:center;color:#cfd4dc}
 .zeilen{flex:1;overflow:hidden;margin:14px auto;width:min(720px,100%)}
 .zeilen p{padding:8px 0;border-bottom:1px solid #3a3e4a}
-.zeilen p.tor{color:var(--gelb);font-weight:700;font-size:22px}
-.ticker .k{align-self:center;color:var(--tinte)}
+.zeilen p.tor{display:flex;align-items:center;gap:12px;color:var(--gelb);font-weight:700;font-size:22px}
+.ticker .k{align-self:center;color:var(--tinte)}.ticker .k.rot{color:#fff}
 
 .bank{overflow:auto;-webkit-overflow-scrolling:touch;min-height:0}
 .pos.an i{outline:4px solid var(--gelb)}

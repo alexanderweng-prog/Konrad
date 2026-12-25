@@ -22,7 +22,10 @@ spiele.quartett = {
     function neu() {
       // Eigene Sticker kommen zuerst ins Blatt
       const eigene = mische(Object.keys(profil.sticker).map(id => spieler[id]).filter(s => s && moeglich(s))).slice(0, 10);
-      const andere = mische(Object.values(spieler).filter(s => moeglich(s) && !eigene.includes(s)));
+      // Vom Rest sind acht vom VfB, damit viele bekannte Gesichter dabei sind
+      const rest = mische(Object.values(spieler).filter(s => moeglich(s) && !eigene.includes(s)));
+      const vfb = rest.filter(s => s.verein.id === 'vfb').slice(0, 8);
+      const andere = mische([...vfb, ...rest.filter(s => !vfb.includes(s)).slice(0, 12)]);
       meine = [...eigene, ...andere.splice(0, 10 - eigene.length)]; seine = andere.splice(0, 10);
       topf = []; ichDran = true; runde = 1; naechste();
     }

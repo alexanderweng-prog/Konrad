@@ -6,8 +6,8 @@ spiele.torwand = {
   kurz: () => profil.best.torwand ? `Bestwert ${profil.best.torwand} von 6` : '',
   start(buehne) {
     const LOCH = { unten: [655, 420], oben: [345, 225] }, RADIUS = 56, WAND = [220, 120, 560, 400];
-    let schuss, treffer, phase, uhr, x, y, meldung;
-    const neu = () => { schuss = 0; treffer = []; bereit(); };
+    let schuetzen, schuss, treffer, phase, uhr, x, y, meldung;
+    const neu = () => { schuetzen = vfbElf('MS'); schuss = 0; treffer = []; bereit(); };
     const bereit = () => { phase = 'breite'; uhr = zufall(0, 3); $('info').textContent = `Schuss ${schuss + 1} von 6`; };
     const loch = () => schuss < 3 ? LOCH.unten : LOCH.oben;
     const pendel = (a, b, tempo) => a + (b - a) * (.5 + .5 * Math.sin(uhr * tempo));
@@ -57,6 +57,7 @@ spiele.torwand = {
         else if (phase === 'pause') { if (!treffer[treffer.length - 1]) ball(c, x, y + uhr * uhr * 300, 28, uhr * 4); }
         else ball(c, 500, 610, 40);
         for (let i = 0; i < 6; i++) kreis(c, 370 + i * 52, 50, 17, treffer[i] === undefined ? '#4a66a5' : treffer[i] ? '#3fbf6b' : '#e2001a');
+        plakette(c, schuetzen[Math.min(schuss, 5)], 112, 300, 76, '#ffd21f', true);
         if (phase === 'pause') schreibe(c, meldung, 500, 92, 40, '#ffd21f', 'center', 800);
         else if (phase !== 'ende') schreibe(c, phase === 'breite' ? 'Tippen, wenn der Strich durchs gelbe Loch geht' : phase === 'hoehe' ? 'Jetzt noch die Höhe' : '', 500, 92, 25, '#fff', 'center', 600);
       },

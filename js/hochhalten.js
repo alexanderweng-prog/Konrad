@@ -11,12 +11,12 @@ spiele.hochhalten = {
       { name: 'Melone', e: '🍉', schwer: 1050 }, { name: 'Ente', e: '🦆', schwer: 640, flattert: true }, { name: 'Pokal', e: '🏆', schwer: 980 },
       { name: 'Disco-Kugel', e: '🪩', schwer: 860 }, { name: 'Toastbrot', e: '🍞', schwer: 760 }, { name: 'Ufo', e: '🛸', schwer: 560, flattert: true },
     ];
-    let o, n, ding, laeuft, extra, uhr, ansage, reihe;
-    const neu = () => { o = { x: 500, y: 300, vx: 0, vy: 0, w: 0, r: 58 }; n = 0; reihe = mische(DINGE.slice(1)); ding = DINGE[0]; laeuft = false; extra = null; uhr = 0; ansage = 0; $('info').textContent = ''; };
+    let kuenstler, o, n, ding, laeuft, extra, uhr, ansage, reihe;
+    const neu = () => { kuenstler = vfbElf('AMS')[0]; o = { x: 500, y: 300, vx: 0, vy: 0, w: 0, r: 58 }; n = 0; reihe = mische(DINGE.slice(1)); ding = DINGE[0]; laeuft = false; extra = null; uhr = 0; ansage = 0; $('info').textContent = ''; };
     const zaehle = plus => {
       const stufe = Math.floor(n / 10);
       n += plus;
-      $('info').textContent = `${n} Berührungen`;
+      $('info').textContent = `${n} ${n === 1 ? 'Berührung' : 'Berührungen'}`;
       if (Math.floor(n / 10) > stufe) { ding = reihe[(Math.floor(n / 10) - 1) % reihe.length]; ansage = 1.6; ton.tor(); }
     };
     neu();
@@ -44,7 +44,7 @@ spiele.hochhalten = {
         if (o.y > 600 - o.r) {
           laeuft = false; ton.daneben();
           const neuBest = bestwert('hochhalten', n), was = ding.name;
-          spielende(`${n} Berührungen`, neuBest ? 'Neuer Bestwert.' : `${was} am Boden. Dein Bestwert ist ${profil.best.hochhalten}.`, Math.min(60, n), neu);
+          spielende(`${n} ${n === 1 ? 'Berührung' : 'Berührungen'}`, neuBest ? 'Neuer Bestwert.' : `${was} am Boden. Dein Bestwert ist ${profil.best.hochhalten}.`, Math.min(60, n), neu);
         }
       },
       male(c) {
@@ -55,6 +55,7 @@ spiele.hochhalten = {
         });
         rasen(c, 560);
         c.fillStyle = 'rgba(0,0,0,.22)'; c.beginPath(); c.ellipse(o.x, 606, o.r * klemme(o.y / 600, .3, 1), 9, 0, 0, 7); c.fill();
+        plakette(c, kuenstler, 95, 92, 64, '#e2001a', true);
         if (n) schreibe(c, n, 500, 330, 260, 'rgba(255,255,255,.5)', 'center', 800);
         if (extra) { kreis(c, extra.x, extra.y, 30, '#ffd21f'); schreibe(c, '+3', extra.x, extra.y + 2, 30, '#1b1d24'); }
         if (ding.e) {

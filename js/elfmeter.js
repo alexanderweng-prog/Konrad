@@ -8,7 +8,7 @@ spiele.elfmeter = {
     const TOR = { l: 190, r: 810, o: 130, u: 405 }, PUNKT = [500, 575];
     const RUNDEN = ['Achtelfinale', 'Viertelfinale', 'Halbfinale', 'Finale'];
     const BANNER = ['Auf gehts, VfB', 'Cannstatter Kurve', 'Weiß und Rot', 'Seit 1893'];
-    let runde = 0, gegnerListe = mische(GEGNER), gegner, wir, die, phase, uhr, ziel, ring, keeper, flug, meldung, ecken = [];
+    let runde = 0, gegnerListe = mische(GEGNER), gegner, wir, die, phase, uhr, ziel, ring, keeper, flug, meldung, ecken = [], schuetzen = vfbElf('MS'), tormann = vfbElf('T')[0];
 
     const neueRunde = () => { gegner = gegnerListe[runde % gegnerListe.length]; wir = []; die = []; bereit('schiessen'); };
     const bereit = p => {
@@ -49,7 +49,7 @@ spiele.elfmeter = {
       const vorbei = wir.length >= 5 && die.length >= 5 ? wir.length === die.length && a !== b : a > b + restDie || b > a + restWir;
       if (!vorbei) return bereit(wir.length > die.length ? 'halten' : 'schiessen');
       if (a < b) {
-        spielende('Ausgeschieden', `${a}:${b} gegen ${gegner.name}. Du hast ${runde} ${runde === 1 ? 'Runde' : 'Runden'} gewonnen.`, 5 + runde * 10, () => { runde = 0; gegnerListe = mische(GEGNER); neueRunde(); });
+        spielende('Ausgeschieden', `${a}:${b} gegen ${gegner.name}. Du hast ${runde} ${runde === 1 ? 'Runde' : 'Runden'} gewonnen.`, 5 + runde * 10, () => { runde = 0; schuetzen = vfbElf('MS'); tormann = vfbElf('T')[0]; gegnerListe = mische(GEGNER); neueRunde(); });
         return bereit('ende');
       }
       runde++;
@@ -117,6 +117,9 @@ spiele.elfmeter = {
           c.beginPath(); c.arc(ziel[0], ziel[1], ring, 0, 7); c.stroke();
           kreis(c, ziel[0], ziel[1], 5, '#ffd21f');
         }
+        // Wer gerade für den VfB dran ist
+        const dran = halten ? tormann : schuetzen[(phase === 'pause' ? wir.length - 1 : wir.length) % 5];
+        if (phase !== 'ende') plakette(c, dran, 110, 530, 72, halten ? '#ffb000' : '#fff', true);
         // Anzeigetafel
         c.fillStyle = '#1b1d24'; c.fillRect(270, 12, 460, 78);
         [['Stuttgart', wir, 34], [gegner.name, die, 68]].forEach(([n, l, y]) => {
@@ -129,7 +132,7 @@ spiele.elfmeter = {
           schreibe(c, summe(l), 700, y, 28, '#ffd21f');
         });
         const hinweis = phase === 'schiessen' && !ziel ? 'Finger aufs Tor halten. Loslassen, wenn der Ring klein ist.' : phase === 'halten' && !keeper.nach ? (flug.t < 0 ? 'Gleich kommt der Schuss …' : 'Tipp auf den Ball!') : '';
-        if (hinweis) { c.fillStyle = 'rgba(27,29,36,.85)'; c.fillRect(140, 430, 720, 44); schreibe(c, hinweis, 500, 453, 24, '#fff', 'center', 600); }
+        if (hinweis) { c.fillStyle = 'rgba(27,29,36,.85)'; c.fillRect(205, 430, 720, 44); schreibe(c, hinweis, 565, 453, 24, '#fff', 'center', 600); }
         if (phase === 'pause') {
           c.fillStyle = meldung.gut ? '#e2001a' : '#1b1d24'; c.fillRect(0, 430, B, 96);
           schreibe(c, meldung.text, 500, 480, 66, '#fff', 'center', 800);

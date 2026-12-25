@@ -100,7 +100,7 @@ spiele.manager = {
         const plaetze = pl.map((p, i) => {
           je[p] = (je[p] || 0) + 1;
           const x = je[p] / (zahl(p) + 1) * 100, y = p === 'T' ? rand.T[1] : rand[p] + (zahl(p) > 3 && (je[p] === 1 || je[p] === zahl(p)) ? -5 : 0), s = spieler[st.elf[i]];
-          return `<button class="pos ${s.pos !== p ? 'falsch' : ''} ${platz === i ? 'an' : ''}" style="left:${zahl(p) > 3 ? 50 + (x - 50) * 1.3 : x}%;top:${y}%" data-platz="${i}"><i>${s.nr || '–'}</i>${sicher(s.name.split(' ').slice(1).join(' ') || s.name)}</button>`;
+          return `<button class="pos ${s.pos !== p ? 'falsch' : ''} ${platz === i ? 'an' : ''}" style="left:${zahl(p) > 3 ? 50 + (x - 50) * 1.3 : x}%;top:${y}%" data-platz="${i}"><i>${portrait(s)}</i>${sicher(nachname(s))}</button>`;
         }).join('');
         const bank = st.kader.filter(id => !st.elf.includes(id)).sort((a, b) => 'TAMSX'.indexOf(spieler[a].pos) - 'TAMSX'.indexOf(spieler[b].pos) || spieler[b].staerke - spieler[a].staerke);
         const auswahl = platz === null ? bank : [...bank].sort((a, b) => mgr.leistung(st, b, pl[platz]) - mgr.leistung(st, a, pl[platz]));
@@ -133,10 +133,10 @@ spiele.manager = {
       const ereignisse = [];
       const tore = [...Array(sp.a).fill('h'), ...Array(sp.b).fill('g')].map(s => ({ min: ganz(2, 90), s }));
       const pl = FORMATIONEN[st.formation].split(' ');
-      const schuetze = () => { const i = eins([...st.elf.keys()].flatMap(i => Array({ T: 0, A: 1, M: 3, S: 6 }[pl[i]]).fill(i))); return spieler[st.elf[i]].name; };
+      const schuetze = () => { const i = eins([...st.elf.keys()].flatMap(i => Array({ T: 0, A: 1, M: 3, S: 6 }[pl[i]]).fill(i))); return spieler[st.elf[i]]; };
       const dort = vereine[sp.heim ? sp.g : sp.h], ihr = dort.spieler.filter(s => 'MS'.includes(s.pos));
-      tore.forEach(t => { const wir = (t.s === 'h') === sp.heim; ereignisse.push({ min: t.min, tor: t.s, text: `Tor für ${wir ? 'den VfB' : dort.name}! ${wir ? schuetze() : eins(ihr).name} trifft.` }); });
-      const farbe = [() => `${schuetze()} zieht ab, knapp drüber.`, () => 'Ecke für den VfB, die Abwehr klärt.', () => `Starke Parade von ${spieler[st.elf[0]].name}.`, () => `${eins(ihr).name} schießt an den Pfosten.`, () => 'Die Kurve singt.', () => `Gelbe Karte für ${eins(ihr).name}.`, () => `${schuetze()} mit einem Hackentrick. Das Stadion tobt.`, () => 'Ein Hund läuft aufs Feld. Er ist schneller als alle anderen.', () => `${dort.name} drückt jetzt.`];
+      tore.forEach(t => { const wir = (t.s === 'h') === sp.heim, wer = wir ? schuetze() : eins(ihr); ereignisse.push({ min: t.min, tor: t.s, wer, text: `Tor für ${wir ? 'den VfB' : dort.name}! ${wer.name} trifft.` }); });
+      const farbe = [() => `${schuetze().name} zieht ab, knapp drüber.`, () => 'Ecke für den VfB, die Abwehr klärt.', () => `Starke Parade von ${spieler[st.elf[0]].name}.`, () => `${eins(ihr).name} schießt an den Pfosten.`, () => 'Die Kurve singt.', () => `Gelbe Karte für ${eins(ihr).name}.`, () => `${schuetze().name} mit einem Hackentrick. Das Stadion tobt.`, () => 'Ein Hund läuft aufs Feld. Er ist schneller als alle anderen.', () => `${dort.name} drückt jetzt.`];
       mische(farbe).slice(0, 7).forEach(f => ereignisse.push({ min: ganz(1, 90), text: f() }));
       ereignisse.push({ min: 45.5, text: 'Halbzeit.' }, { min: 91, text: 'Abpfiff!', ende: true });
       ereignisse.sort((x, y) => x.min - y.min);
@@ -155,6 +155,7 @@ spiele.manager = {
         const p = document.createElement('p');
         if (e.tor) p.className = 'tor';
         p.textContent = `${e.min % 1 || e.ende ? '' : e.min + '. '}${e.text}`;
+        if (e.wer) { p.insertAdjacentHTML('afterbegin', `<span class="minifoto">${portrait(e.wer)}</span>`); fotosLaden(p); }
         zeilen.prepend(p);
         if (!e.ende) return;
         clearInterval(uhr); ton.pfiff();

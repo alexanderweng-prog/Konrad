@@ -5,6 +5,7 @@
 - [x] Wappen eingebaut (`bilder/wappen.png`)
 - [x] Maskottchen eingebaut (`bilder/maskottchen.png`), auch als Figur in den Lernspielen
 - [x] Fotos von 30 VfB-Spielern eingebaut
+- [x] VfB-Fotos in allen Fussballspielen (Elfmeter, Torwand, Hochhalten, Abwehrschlacht, Manager, Quartett)
 - [ ] Fotos: Lazar Jovanovic, Tim van der Leij und die anderen Vereine, Dateinamen siehe `bilder/spieler/LISTE.csv`
 - [ ] Auf den Home-Server bringen, Zugangsschutz einrichten, auf dem iPad testen
 - [x] Privates GitHub-Repo angelegt (Konrad)

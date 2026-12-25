@@ -18,9 +18,10 @@ spiele.abwehr = {
       kurve: { name: 'Fankurve', text: 'bremst alle', preis: 70, weite: 115, takt: .4, schaden: 2, bremse: .5, farbe: '#fff' },
       libero: { name: 'Libero', text: 'weit und hart', preis: 130, weite: 260, takt: 1.7, schaden: 60, farbe: '#1b1d24' },
     };
-    let weg, sperre, tuerme, gegner, schuesse, funken, geld, leben, welle, rest, takt, wahl, markiert, schnell, uhr;
+    let leute, weg, sperre, tuerme, gegner, schuesse, funken, geld, leben, welle, rest, takt, wahl, markiert, schnell, uhr;
 
     function neu() {
+      leute = { schuetze: vfbElf('A'), libero: vfbElf('M') };
       weg = eins(WEGE); sperre = new Set(); tuerme = []; gegner = []; schuesse = []; funken = [];
       geld = 160; leben = 10; welle = 0; rest = []; takt = 0; wahl = 'schuetze'; markiert = null; schnell = false; uhr = 0;
       for (let i = 1; i < weg.length; i++) {
@@ -115,7 +116,7 @@ spiele.abwehr = {
       const t = TUERME[art];
       if (geld < t.preis || sperre.has(fx + ',' + fy) || tuerme.some(a => a.fx === fx && a.fy === fy)) return false;
       const [x, y] = mitte([fx, fy]);
-      tuerme.push({ fx, fy, x, y, art, stufe: 1, wert: t.preis, warte: 0 });
+      tuerme.push({ wer: leute[art] && leute[art][tuerme.filter(a => a.art === art).length % leute[art].length], fx, fy, x, y, art, stufe: 1, wert: t.preis, warte: 0 });
       geld -= t.preis; ton.schuss();
       return true;
     }
@@ -136,7 +137,7 @@ spiele.abwehr = {
         if (!markiert && geld >= TUERME[wahl].preis && !gegner.length) { c.fillStyle = 'rgba(255,255,255,.13)'; for (let x = 0; x < SPALTEN; x++) for (let y = 0; y < ZEILEN; y++) if (!sperre.has(x + ',' + y) && !tuerme.some(t => t.fx === x && t.fy === y)) c.fillRect(x * F + 3, y * F + 3, F - 6, F - 6); }
         if (markiert) { c.beginPath(); c.arc(markiert.x, markiert.y, stufe(markiert).weite, 0, 7); c.fillStyle = 'rgba(255,255,255,.2)'; c.fill(); }
         tuerme.forEach(t => {
-          turm(c, t.art, t.x, t.y);
+          turm(c, t.art, t.x, t.y, t.wer);
           for (let i = 0; i < t.stufe - 1; i++) kreis(c, t.x - 12 + i * 12, t.y + 23, 4, '#ffd21f');
           if (t.welle) { c.beginPath(); c.arc(t.x, t.y, stufe(t).weite * (1 - t.welle * .7), 0, 7); c.lineWidth = 4; c.strokeStyle = `rgba(255,255,255,${t.welle * .6})`; c.stroke(); }
         });
@@ -152,18 +153,17 @@ spiele.abwehr = {
           const t = TUERME[was];
           c.fillStyle = t && wahl === was ? '#e2001a' : '#3a3e4a'; c.fillRect(x, 560, b, 80);
           c.globalAlpha = an ? 1 : .45;
-          if (t) { turm(c, was, x + 28, 600); schreibe(c, t.name, x + 52, 581, 16, '#fff', 'left'); schreibe(c, t.text, x + 56, 601, 15, '#cfd4dc', 'left', 500); schreibe(c, t.preis, x + 56, 623, 21, '#ffd21f', 'left'); }
+          if (t) { turm(c, was, x + 28, 600, leute[was] && leute[was][0]); schreibe(c, t.name, x + 52, 581, 16, '#fff', 'left'); schreibe(c, t.text, x + 56, 601, 15, '#cfd4dc', 'left', 500); schreibe(c, t.preis, x + 56, 623, 21, '#ffd21f', 'left'); }
           else schreibe(c, was, x + b / 2, 600, 23, x === 790 && an ? '#ffd21f' : '#fff');
           c.globalAlpha = 1;
         });
         $('info').textContent = `${geld} Taler, noch ${Math.max(0, leben)} Gegentore erlaubt`;
       },
     });
-    function turm(c, art, x, y) {
+    function turm(c, art, x, y, wer) {
+      if (wer) return plakette(c, wer, x, y, 20, TUERME[art].farbe);
       kreis(c, x, y, 21, 'rgba(0,0,0,.25)');
-      if (art === 'schuetze') figur(c, x, y + 20, 46);
-      else if (art === 'libero') { figur(c, x, y + 20, 50, { trikot: '#1b1d24', ring: '#e2001a', hose: '#1b1d24', haut: '#c98f62' }); strich(c, [[x + 9, y - 6], [x + 15, y - 6]], 5, '#ffd21f'); }
-      else if (art === 'kanone') { kreis(c, x, y + 4, 17, '#ffb000'); strich(c, [[x, y + 2], [x + 14, y - 14]], 14, '#1b1d24'); ball(c, x - 5, y + 7, 7); }
+      if (art === 'kanone') { kreis(c, x, y + 4, 17, '#ffb000'); strich(c, [[x, y + 2], [x + 14, y - 14]], 14, '#1b1d24'); ball(c, x - 5, y + 7, 7); }
       else { [['#e2001a', -11], ['#fff', 0], ['#e2001a', 11]].forEach(([f, d]) => { c.fillStyle = f; c.fillRect(x + d - 6, y - 4, 11, 20); kreis(c, x + d, y - 9, 6, HAUT); }); strich(c, [[x - 16, y - 20], [x + 16, y - 20]], 6, '#e2001a'); }
     }
   },

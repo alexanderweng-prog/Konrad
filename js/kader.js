@@ -71,6 +71,7 @@ function kopf(s) {
 <text x="50" y="103" text-anchor="middle" font-size="17" font-weight="800" fill="${dunkel || /^#(c|d|e3|ba)/.test(a) ? '#fff' : '#1b1d24'}">${s.nr || ''}</text></svg>`;
 }
 const keinFoto = new Set();
+const fotoPfad = id => `bilder/spieler/${id}.jpg`;
 /** Setzt nach dem Einfügen die Fotos über die gezeichneten Köpfe, sofern Dateien da sind. */
 function fotosLaden(ziel) {
   if (location.protocol === 'blob:' || location.protocol === 'about:') return;
@@ -81,9 +82,32 @@ function fotosLaden(ziel) {
     bild.onload = () => el.replaceChildren(bild);
     bild.onerror = () => keinFoto.add(id);
     bild.alt = '';
-    bild.src = `bilder/spieler/${id}.jpg`;
+    bild.src = fotoPfad(id);
   });
 }
+// ---------- Fotos in den Canvas-Spielen ----------
+const nachname = s => s.name.split(' ').slice(1).join(' ') || s.name;
+const fotoBilder = {};
+/** Runde Plakette mit Foto; solange keines da ist, Trikotring mit Rückennummer. */
+function plakette(c, s, x, y, r, rand = '#fff', name = false) {
+  let bild = fotoBilder[s.id];
+  if (!bild) { bild = fotoBilder[s.id] = new Image(); bild.src = fotoPfad(s.id); }
+  kreis(c, x, y, r + Math.max(2, r * .09), rand);
+  if (bild.complete && bild.naturalWidth) {
+    c.save(); c.beginPath(); c.arc(x, y, r, 0, 7); c.clip();
+    c.drawImage(bild, 0, 0, bild.naturalWidth, bild.naturalWidth, x - r, y - r, r * 2, r * 2);
+    c.restore();
+  } else { kreis(c, x, y, r, '#fff'); c.fillStyle = '#e2001a'; c.fillRect(x - r * .92, y - r * .38, r * 1.84, r * .76); schreibe(c, s.nr, x, y + 1, r * .8, '#fff', 'center', 800); }
+  if (name) {
+    c.font = `700 24px ${SCHRIFT}`;
+    const b = c.measureText(nachname(s)).width + 24;
+    c.fillStyle = '#1b1d24'; c.fillRect(x - b / 2, y + r + 2, b, 34); schreibe(c, nachname(s), x, y + r + 20, 24);
+  }
+}
+/** Gemischte VfB-Spieler für die gewünschten Positionen, z. B. 'MS'. Wer ein Foto hat, kommt zuerst. */
+const vfbElf = positionen => mische(vereine.vfb.spieler.filter(s => positionen.includes(s.pos))).sort((a, b) => OHNE_FOTO.has(a.id) - OHNE_FOTO.has(b.id));
+const OHNE_FOTO = new Set(['vfb-lazar-jovanovic', 'vfb-tim-van-der-leij']);
+
 const TITEL = { W: 'Weltmeister', C: 'Champions-League-Sieger', E: 'Europa-League-Sieger', M: 'Deutscher Meister', P: 'DFB-Pokalsieger', Z: 'Meister der 2. Bundesliga', U: 'U21-Europameister', K: 'Bundesliga-Torschützenkönig' };
 
 /** Lebenslauf als HTML, zusammengesetzt aus den Daten. */
