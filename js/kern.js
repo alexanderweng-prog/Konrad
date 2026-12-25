@@ -89,6 +89,7 @@ function oeffne(schluessel) {
   $('home').hidden = true;
   $('spiel').hidden = false;
   $('titel').textContent = spiele[schluessel].titel;
+  $('hilfeHier').hidden = schluessel === 'hilfe';
   aufraeumen = spiele[schluessel].start($('buehne')) || null;
 }
 function schliesse() {

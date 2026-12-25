@@ -88,6 +88,8 @@ $('profil').onclick = profilDialog;
 $('minitabelle').onclick = () => oeffne('live');
 $('ton').onclick = () => { profil.ton = !profil.ton; profilSichern(); zeichneStart(); ton.tor(); };
 $('zurueck').onclick = zurueck;
+$('hilfe').onclick = () => { ton.klick(); oeffne('hilfe'); };
+$('hilfeHier').onclick = hilfeHier;
 bildOder($('maskottchen'), 'bilder/maskottchen.png', FUCHS, src => { figurBild = src; });
 bildOder($('wappen'), 'bilder/wappen.png', '');
 // Sticker von Spielern, die nicht mehr im Kader sind, aufräumen

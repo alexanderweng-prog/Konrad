@@ -200,7 +200,7 @@
       function schleife(t) {
         if (s.vorbei) return;
         if (!canvas.isConnected) { aktiv && aktiv.beenden(true); return; }
-        const dt = letzte ? Math.min(0.05, (t - letzte) / 1000) : 0;
+        const dt = letzte && document.getElementById('dialog').hidden ? Math.min(0.05, (t - letzte) / 1000) : 0;
         letzte = t;
         if (s.countdown > 0) s.countdown -= dt;
         else {
@@ -534,7 +534,7 @@
       function schleife(t) {
         if (s.vorbei) return;
         if (!arena.isConnected) { aktiv && aktiv.beenden(true); return; }
-        const dt = letzte ? Math.min(0.05, (t - letzte) / 1000) : 0; letzte = t;
+        const dt = letzte && document.getElementById('dialog').hidden ? Math.min(0.05, (t - letzte) / 1000) : 0; letzte = t;
         if (s.pause > 0) {
           s.pause -= dt;
           if (s.start) karte.textContent = s.pause > 0 ? `${Math.ceil(s.pause)}` : "";

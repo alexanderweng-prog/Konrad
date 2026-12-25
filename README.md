@@ -29,6 +29,7 @@ Alle Datei-Namen stehen in `bilder/spieler/LISTE.csv`, z. B. `vfb-deniz-undav.jp
 
 ## Inhalte ändern
 
+- **Hilfe:** alle Texte stehen in `js/hilfe.js`. Ändern sich Regeln in einem Spiel, dort mit anpassen.
 - **Kapitel:** gleiches Format wie in der Lernapp Familie Weng. Datei nach `inhalt/` kopieren, in `index.html` eintragen (vor `js/start.js`).
 - **Weitere Ligen:** `daten/bundesliga1.js` als Vorlage kopieren, Vereine eintragen, in `index.html` einbinden. Das Album zeigt dann eine Ligaauswahl. Der Manager spielt weiter in der ersten Liga.
 - **Kader:** nach den Listen auf sportschau.de, Stand 25.12.2026. Nach dem Wintertransferfenster von Hand nachtragen.

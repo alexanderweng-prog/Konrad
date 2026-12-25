@@ -15,6 +15,7 @@
 - [x] Repo auf privat gestellt (Wappen, Maskottchen, Fotos)
 - [ ] Auf den Home-Server bringen, Zugangsschutz einrichten, auf dem iPad testen
 - [x] Privates GitHub-Repo angelegt (Konrad)
+- [x] Hilfeseite für Kinder, dazu ein Hilfe-Knopf in jedem Spiel
 - [ ] Rückmeldungen aus dem Test einarbeiten
 
 - [ ] Lebensläufe von 72 Spielern ergänzen, die beim DFB keine Profilseite haben
