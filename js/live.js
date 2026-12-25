@@ -54,11 +54,15 @@ function kuerze(m) {
   return { gruppe: m.group.groupOrderID, gruppenName: m.group.groupName, zeit, laeuft, fertig: m.matchIsFinished, stand, tore, heim: team(m.team1), gast: team(m.team2) };
 }
 
+// Offizieller Player des VfB-Radios, derselbe wie auf https://www.vfb.de/de/1893/aktuell/vfb-radio/
+const FANRADIO = 'https://mycrocast-webplayer.s3.eu-central-1.amazonaws.com/player-demo.html?player=LITE_PLAYER&token=1709727814147_e986778a-109f-4fff-9b73-7290f089e0d0';
+
 spiele.live = {
   titel: 'Liga live',
   start(buehne) {
     let wahl = 'bl1', spieleListe = [], gruppe = 0, quelle = '', auf = null, meldung = '', lebt = true;
-    buehne.innerHTML = '<div class="mg"><div class="reiter"></div><div class="mgin"></div></div>';
+    buehne.innerHTML = `<div class="mg"><div class="reiter"></div><div class="mgin"></div>
+      <div class="radio"><p><b>VfB-Fanradio</b><small>Live ab 15 Minuten vor dem Anpfiff</small></p>${navigator.onLine ? `<iframe src="${FANRADIO}" title="VfB-Fanradio" allow="autoplay" sandbox="allow-scripts allow-same-origin"></iframe>` : '<p>Dafür braucht das iPad Internet.</p>'}</div></div>`;
     const reiter = buehne.querySelector('.reiter'), inhalt = buehne.querySelector('.mgin');
 
     async function lade() {

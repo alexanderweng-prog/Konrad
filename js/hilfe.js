@@ -131,7 +131,8 @@ const HILFE = {
     'Mit <b>Früher</b> und <b>Später</b> blätterst du durch die Spieltage.',
     'Tipp auf ein Spiel. Dann siehst du, wer die Tore geschossen hat.',
     'Steht <b>läuft</b> dabei, wird gerade gespielt. Die App schaut jede Minute nach, ob es etwas Neues gibt.',
-  ], ['Dafür braucht das iPad Internet. Ohne Internet siehst du den letzten Stand, den es noch kennt.'], 'Liga live'],
+    'Ganz unten ist das <b>VfB-Fanradio</b>. Spielt der VfB, tipp auf das Dreieck und hör live zu.',
+  ], ['Das Radio geht aus, wenn du Liga live verlässt.', 'Dafür braucht das iPad Internet. Ohne Internet siehst du den letzten Stand, den es noch kennt.'], 'Liga live'],
 
   problem: ['Etwas klappt nicht', 'Keine Sorge, du kannst hier nichts kaputt machen.', [
     '<b>Du hörst nichts?</b> Schau, ob oben <b>Ton ist an</b> steht. Mach dann das iPad lauter.',

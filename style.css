@@ -247,3 +247,9 @@ button.stk.an{outline:5px solid var(--rot)}
 .tipp h3{font-size:20px}
 #dialogbox .tipp p,.tipp p{margin:4px 0}
 .hilfetext+.knoepfe{position:sticky;bottom:-24px;background:#fff;padding:12px 0;margin-bottom:-12px}
+
+/* Fanradio unter Liga live */
+.radio{flex:none;display:flex;align-items:center;gap:16px;background:#000;color:#fff;padding:0 0 env(safe-area-inset-bottom) 20px}
+.radio p{margin:10px 0}.radio small{display:block;color:#c9ced6}
+.radio iframe{flex:1;min-width:0;height:100px;border:0}
+@media (max-width:760px){.radio{display:block;padding-left:12px}.radio p{margin:8px 0 0}.radio iframe{width:100%}}
