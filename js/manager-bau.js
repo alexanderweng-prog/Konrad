@@ -1,5 +1,5 @@
 'use strict';
-// VfB-Manager, Teil 3: eigenen Spieler und eigenen Verein erstellen, gezeichnete Gesichter und Wappen
+// Liga-Manager, Teil 3: eigenen Spieler und eigenen Verein erstellen, gezeichnete Gesichter und Wappen
 
 const HAUTFARBEN = ['#f5d3b3', '#e9bd94', '#c98f62', '#8a5a3a', '#5a3825'], HAARFARBEN = ['#1b1d24', '#5a3a22', '#a8693a', '#e6c35c', '#c4401f', '#a3abb7', '#1c4fb7', '#2f9a4e', '#ff5fa8'];
 /** Frisuren auf 100 x 110; der Kopf ist eine Ellipse um (50, 44). */
@@ -86,7 +86,7 @@ function vereinBauen(buehne, fertig) {
     buehne.innerHTML = `<div class="seite bau"><div><div class="baubild">${wappen(zeig)}</div><p class="bauzahl">${sicher(zeig.name)}</p><div class="knoepfe"><button class="k rot" data-tun="fertig">Verein gründen</button><button class="k" data-tun="abbruch">Abbrechen</button></div></div>
       <div><h3>Name</h3><div class="einnaehen"><input id="bName" maxlength="16" placeholder="Zum Beispiel FC Konrad" value="${sicher(v.name)}" aria-label="Name vom Verein"></div>
         <h3>Erste Farbe</h3>${farbwahl(alleFarben, 0, v.farben[0])}<h3>Zweite Farbe</h3>${farbwahl(alleFarben, 1, v.farben[1])}
-        <p class="leise">Dein Verein spielt in der Bundesliga, statt des Tabellenletzten. Du startest mit 20 zufälligen Spielern und 20 Mio. in der Kasse. Der VfB ist dann dein Gegner!</p></div></div>`;
+        <p class="leise">Dein Verein spielt in der Bundesliga, für Paderborn. Du startest mit 20 zufälligen Spielern und 20 Mio. in der Kasse. Der VfB ist dann dein Gegner!</p></div></div>`;
     const feld = buehne.querySelector('#bName');
     feld.oninput = () => { v.name = feld.value; const z = { ...v, name: v.name.trim() || 'Dein Verein' }; buehne.querySelector('.baubild').innerHTML = wappen(z); buehne.querySelector('.bauzahl').textContent = z.name; };
   }

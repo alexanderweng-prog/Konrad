@@ -1,5 +1,5 @@
 'use strict';
-// VfB-Manager, Teil 1: Regeln. Spielwerte, Stärke, Müdigkeit, Training, Liga und Transfers – ohne Anzeige.
+// Liga-Manager, Teil 1: Regeln. Spielwerte, Stärke, Müdigkeit, Training, Liga und Transfers – ohne Anzeige.
 // Alle Spielwerte sind ausgedacht. Eigene Spieler liegen in speicher 'eigene', der Verein des Spielstands in st.verein.
 
 const FORMATIONEN = {
@@ -64,22 +64,23 @@ const mgr = {
   /** Marktwert in Mio.: Stärke und Alter zählen. */
   wert: (st, id) => Math.round(25 * 1.13 ** (mgr.staerke(st, id) - 50) * ausbau.preisfaktor(ausbau.alter(st, id))) / 100,
 
-  /** Neuer Spielstand: mit dem VfB oder mit einem eigenen Verein, der den Tabellenletzten ersetzt. */
-  neu(eigenerVerein) {
-    const st = { verein: 'vfb', geld: 10, saison: 0, titel: 0, euroTitel: 0, plus: {}, talente: {}, seit: {}, anlagen: {}, konkurrenz: 0, formation: '4-4-2', taktik: 'ausgeglichen' };
+  /** Neuer Spielstand: mit einem Bundesligisten (Kürzel) oder einem eigenen Verein (Objekt), der den Letzten ersetzt. */
+  neu(wahl = 'vfb') {
+    const eigenerVerein = typeof wahl === 'object' && wahl;
+    const st = { verein: eigenerVerein ? 'eigen' : wahl, geld: 10, saison: 0, titel: 0, euroTitel: 0, plus: {}, talente: {}, seit: {}, anlagen: {}, konkurrenz: 0, formation: '4-4-2', taktik: 'ausgeglichen' };
     if (eigenerVerein) {
-      const letzter = [...ligen[0].vereine].sort((a, b) => a.tab[0] - b.tab[0])[0];
-      Object.assign(st, { verein: 'eigen', eigen: eigenerVerein, ersetzt: letzter.id, geld: 20 });
+      const letzter = ligen[0].vereine.find(v => v.vorjahr[0] === ligen[0].vereine.length);
+      Object.assign(st, { eigen: eigenerVerein, ersetzt: letzter.id, geld: 20 });
       const topf = mische(Object.values(spieler).filter(s => s.verein.id !== 'vfb' && s.staerke >= 66 && s.staerke <= 75));
       st.kader = [['T', 2], ['A', 7], ['M', 7], ['S', 4]].flatMap(([p, n]) => topf.filter(s => s.pos === p).slice(0, n).map(s => s.id));
-    } else st.kader = vereine.vfb.spieler.map(s => s.id);
+    } else st.kader = vereine[wahl].spieler.map(s => s.id);
     return mgr.neueSaison(st);
   },
   /** Ältere Spielstände ergänzen und den Kader mit den eigenen Spielern abgleichen. */
   auffrischen(st) {
     st.talente ||= {}; st.seit ||= {}; st.anlagen ||= {}; st.konkurrenz ||= 0;
     st.verein ||= 'vfb'; st.plus ||= {}; st.serie ||= {}; st.einheiten ??= 6; st.euroTitel ||= 0;
-    if (!st.europa && st.saison === 1 && st.tag < 20) st.europa = europa.neu(st, 'CL');
+    if (st.europa === undefined && st.saison === 1 && st.tag < 20) st.europa = europa.neu(st, 'CL');
     const vorher = st.kader.length;
     st.kader = st.kader.filter(id => mgr.gibtEs(st, id));
     mgr.eigeneDazu(st);
@@ -90,7 +91,7 @@ const mgr = {
   eigeneDazu(st) { for (const id in eigene) { st.seit[id] ??= st.saison; if (!st.kader.includes(id)) st.kader.push(id); } },
   vereineIn: st => ligen[0].vereine.map(v => v.id === st.ersetzt ? 'eigen' : v.id),
   neueSaison(alt) {
-    const platz = alt.saison ? mgr.rangliste(alt).find(z => z.wir).platz : 1;
+    const platz = alt.saison ? mgr.rangliste(alt).find(z => z.wir).platz : alt.verein === 'eigen' ? 1 : vereine[alt.verein].vorjahr[0];
     const st = { ...alt, saison: alt.saison + 1, tag: 0, einheiten: 8, bericht: null, fit: {}, serie: {}, elf: [], markt: [], ergebnisse: [], letzte: null };
     mgr.eigeneDazu(st);
     if (alt.saison) {
@@ -155,13 +156,18 @@ const mgr = {
 
   // ---------- Spiele ----------
   teamwert(st, v) {
-    if (v !== st.verein) { const w = (EUROPA_TEAMS[v] ? EUROPA_TEAMS[v].wert : 61 + vereine[v].tab[0] * .45) + (st.konkurrenz || 0); return [w, w]; }
-    const plaetze = FORMATIONEN[st.formation].split(' '), [ta, td] = TAKTIK[st.taktik];
-    const summe = gew => { let s = 0, g = 0; st.elf.forEach((id, i) => { const w = gew[plaetze[i]]; s += mgr.leistung(st, id, plaetze[i]) * w; g += w; }); return s / g; };
+    if (v !== st.verein) { const w = (EUROPA_TEAMS[v] ? EUROPA_TEAMS[v].wert : 59 + vereine[v].vorjahr[1] * .2) + (st.konkurrenz || 0); return [w, w]; }
+    const plaetze = FORMATIONEN[st.formation].split(' ');
+    return mgr.kraft(st.formation, st.taktik, st.elf.map((id, i) => mgr.leistung(st, id, plaetze[i])));
+  },
+  /** [Angriff, Abwehr] einer Elf; leistungen in der Reihenfolge der Plätze. */
+  kraft(formation, taktik, leistungen) {
+    const plaetze = FORMATIONEN[formation].split(' '), [ta, td] = TAKTIK[taktik];
+    const summe = gew => { let s = 0, g = 0; leistungen.forEach((l, i) => { const w = gew[plaetze[i]]; s += l * w; g += w; }); return s / g; };
     const zahl = p => plaetze.filter(x => x === p).length;
     return [summe({ T: 0, A: .4, M: 1, S: 1.6 }) + ta + (zahl('S') - 2) * 1.5 - 2, summe({ T: 2, A: 1.5, M: .8, S: .1 }) + td + (zahl('A') - 4) * 1.5 - 2];
   },
-  poisson(l) { let k = 0, p = Math.exp(-l); for (let s = p, u = Math.random(); u > s && k < 9;) { k++; p *= l / k; s += p; } return k; },
+  poisson(l, zahl = Math.random()) { let k = 0, p = Math.exp(-l); for (let s = p, u = zahl; u > s && k < 9;) { k++; p *= l / k; s += p; } return k; },
   spiele(st, heim, gast, neutral) {
     const [ha, hd] = mgr.teamwert(st, heim), [ga, gd] = mgr.teamwert(st, gast);
     return [mgr.poisson((neutral ? 1.45 : 1.6) * Math.exp((ha - gd) / 16)), mgr.poisson((neutral ? 1.45 : 1.3) * Math.exp((ga - hd) / 16))];

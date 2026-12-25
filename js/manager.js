@@ -1,15 +1,21 @@
 'use strict';
-// VfB-Manager, Teil 4: Bedienung. Aufstellen (auch mit Ziehen), Kader und Training, Transfers, Tabelle, Europapokal, Liveticker.
+// Liga-Manager, Teil 4: Bedienung. Aufstellen (auch mit Ziehen), Kader und Training, Transfers, Tabelle, Europapokal, Liveticker.
 
-const STAENDE = { vfb: 'manager', eigen: 'manager-eigen' };   // zwei getrennte Spielstände
+/** Jeder Verein hat seinen eigenen Spielstand. */
+const standKey = verein => verein === 'vfb' ? 'manager' : `manager-${verein}`;
+const standLesen = verein => speicher.lies(standKey(verein), null);
+/** Alle Bundesligisten: der VfB zuerst, dann nach der Tabelle 2025/26. */
+const zurWahl = () => [...ligen[0].vereine].sort((a, b) => (b.id === 'vfb') - (a.id === 'vfb') || a.vorjahr[0] - b.vorjahr[0]);
+const sterne = v => 1 + [30, 40, 55, 70].filter(p => v.vorjahr[1] >= p).length;
+const logo = v => v.id === 'vfb' && $('wappen').innerHTML || wappen(v);
 const PLATZTEXT = { T: 'im Tor', A: 'in der Abwehr', M: 'im Mittelfeld', S: 'im Sturm' };
 
 spiele.manager = {
-  titel: 'VfB-Manager', von: 'spielen',
-  kurz: () => { const st = speicher.lies('manager', null); return st ? `Platz ${mgr.rangliste(st).find(z => z.wir).platz}` : ''; },
+  titel: 'Liga-Manager', von: 'spielen',
+  kurz: () => { const st = standLesen(speicher.lies('manager-zuletzt', 'vfb')); return st ? `Platz ${mgr.rangliste(st).find(z => z.wir).platz}` : ''; },
   start(buehne) {
-    let st, seite = 'elf', wahl = null, uhr = null, zug = null, gezogen = false;   // wahl = angetippter Spieler (id)
-    const sichern = () => speicher.schreib(STAENDE[st.verein], st);
+    let st, seite = 'elf', wahl = null, stopp = null, zug = null, gezogen = false;   // wahl = angetippter Spieler (id)
+    const sichern = () => speicher.schreib(standKey(st.verein), st);
     const S = id => mgr.spieler(st, id), plaetze = () => FORMATIONEN[st.formation].split(' '), wir = () => mgr.verein(st, st.verein).name;
     const rand = { T: [50, 91], A: 73, M: 45, S: 16 };
 
@@ -174,40 +180,23 @@ spiele.manager = {
       if (muede.length) farbe.push(() => `${S(eins(muede)).name} ist platt und braucht bald eine Pause.`);
       mische(farbe).slice(0, 7).forEach(f => ereignisse.push({ min: ganz(1, 90), text: f() }));
       ereignisse.push({ min: 45.5, text: 'Halbzeit.' }, { min: 91, text: 'Abpfiff!', ende: true });
-      ereignisse.sort((x, y) => x.min - y.min);
 
-      const el = document.createElement('div');
-      el.className = 'ticker';
-      el.innerHTML = `${sp.europa ? `<p class="minute">${sp.europa}, ${sp.runde}</p>` : ''}<div class="stand"><span>${sicher(heimName)}</span><b>0:0</b><span>${sicher(gastName)}</span></div><p class="minute uhr">Anpfiff</p><div class="zeilen"></div><button class="k">Direkt zum Abpfiff</button>`;
-      buehne.append(el);
-      const [stand, min, zeilen, knopf] = ['.stand b', '.uhr', '.zeilen', '.k'].map(s => el.querySelector(s));
-      const t = { h: 0, g: 0 };
-      ton.pfiff();
-      const melde = text => { const p = document.createElement('p'); p.textContent = text; zeilen.prepend(p); return p; };
-      const weiter = () => {
-        const e = ereignisse.shift();
-        if (e.tor) { t[e.tor]++; stand.textContent = `${t.h}:${t.g}`; (e.tor === 'h') === sp.heim ? ton.tor() : ton.daneben(); }
-        min.textContent = e.min === 45.5 ? 'Halbzeit' : e.ende ? 'Schluss' : `${e.min}. Minute`;
-        const p = melde(`${e.min % 1 || e.ende ? '' : e.min + '. '}${e.text}`);
-        if (e.tor) p.className = 'tor';
-        if (e.wer) { p.insertAdjacentHTML('afterbegin', `<span class="minifoto">${managerBild(e.wer)}</span>`); fotosLaden(p); }
-        if (!e.ende) return;
-        clearInterval(uhr); ton.pfiff();
-        const lage = !sp.europa ? ` Platz ${mgr.rangliste(st).find(x => x.wir).platz} in der Tabelle.` : '';
-        melde(`${sp.wir > sp.die ? 'Sieg!' : sp.wir === sp.die ? 'Unentschieden.' : 'Niederlage.'} ${mgr.geld(sp.praemie)} für die Kasse und ${ausbau.einheiten(st)} Trainingseinheiten.${lage}`);
-        if (sp.europa) {
-          if (sp.gesamt) melde(`${sp.runde === 'Finale' ? '' : `Zusammen steht es ${sp.gesamt.join(':')}. `}${sp.elfer ? 'Es geht ins Elfmeterschießen … ' : ''}${sp.titel ? `Du gewinnst die ${sp.europa}!` : sp.weiter ? 'Du bist eine Runde weiter!' : 'Leider ausgeschieden.'}`);
-          else if (sp.gruppeGeschafft) melde('Du stehst im Viertelfinale!');
-          else if (sp.raus) melde('Das reicht nicht. Du bist in der Gruppe ausgeschieden.');
-        }
-        knopf.textContent = 'Weiter'; knopf.className = 'k rot';
-        knopf.onclick = () => {
-          seite = sp.europa ? 'europa' : 'tabelle'; male();
-          if (sp.titel) { profil.muenzen += 100; profilSichern(); torAlarm([sp.wir, sp.die], `${sp.europa} gewonnen! 100 Münzen für dich.`, 'POKAL!', wir()); }
-        };
-      };
-      uhr = setInterval(() => { if (!pausiert()) weiter(); }, 1150);
-      knopf.onclick = () => { clearInterval(uhr); while (ereignisse.length) weiter(); };
+      stopp = liveticker(buehne, {
+        kopf: sp.europa ? `${sp.europa}, ${sp.runde}` : '', heim: heimName, gast: gastName, ereignisse, jubel: e => (e.tor === 'h') === sp.heim,
+        abpfiff(melde, knopf) {
+          const lage = !sp.europa ? ` Platz ${mgr.rangliste(st).find(x => x.wir).platz} in der Tabelle.` : '';
+          melde(`${sp.wir > sp.die ? 'Sieg!' : sp.wir === sp.die ? 'Unentschieden.' : 'Niederlage.'} ${mgr.geld(sp.praemie)} für die Kasse und ${ausbau.einheiten(st)} Trainingseinheiten.${lage}`);
+          if (sp.europa) {
+            if (sp.gesamt) melde(`${sp.runde === 'Finale' ? '' : `Zusammen steht es ${sp.gesamt.join(':')}. `}${sp.elfer ? 'Es geht ins Elfmeterschießen … ' : ''}${sp.titel ? `Du gewinnst die ${sp.europa}!` : sp.weiter ? 'Du bist eine Runde weiter!' : 'Leider ausgeschieden.'}`);
+            else if (sp.gruppeGeschafft) melde('Du stehst im Viertelfinale!');
+            else if (sp.raus) melde('Das reicht nicht. Du bist in der Gruppe ausgeschieden.');
+          }
+          knopf.onclick = () => {
+            seite = sp.europa ? 'europa' : 'tabelle'; male();
+            if (sp.titel) { profil.muenzen += 100; profilSichern(); torAlarm([sp.wir, sp.die], `${sp.europa} gewonnen! 100 Münzen für dich.`, 'POKAL!', wir()); }
+          };
+        },
+      });
     }
 
     function anpfiff() {
@@ -231,21 +220,26 @@ spiele.manager = {
 
     // ---------- Spielstand wählen ----------
     function vereinWaehlen() {
-      const da = Object.fromEntries(Object.entries(STAENDE).map(([v, k]) => [v, speicher.lies(k, null)]));
-      const lage = s => s ? `Saison ${s.saison}, Platz ${mgr.rangliste(s).find(z => z.wir).platz}` : '';
+      const eigener = standLesen('eigen');
+      const kachel = (id, bild, name, text) => `<button data-verein="${id}">${bild}<b>${name}</b><small>${text}</small></button>`;
+      const lage = (s, sonst) => s ? `<strong>Saison ${s.saison}, Platz ${mgr.rangliste(s).find(z => z.wir).platz}</strong>` : sonst;
+      const staerke = v => `<span class="sterne" aria-label="Stärke ${sterne(v)} von 5">${'★'.repeat(sterne(v))}<i>${'★'.repeat(5 - sterne(v))}</i></span> ${v.vorjahr[0] > 15 ? 'Aufsteiger' : `${v.vorjahr[0]}. Platz`}`;
       $('info').textContent = '';
-      buehne.innerHTML = `<div class="seite frage"><h2>Welchen Verein willst du trainieren?</h2><div class="vereinswahl"><button data-verein="vfb">${$('wappen').innerHTML || wappen(vereine.vfb)}<b>VfB Stuttgart</b><small>${lage(da.vfb) || 'Neu anfangen'}</small></button>
-        <button data-verein="eigen">${wappen(da.eigen ? da.eigen.eigen : { name: '?', farben: ['#a3abb7', '#e7eaee'] })}<b>${da.eigen ? sicher(da.eigen.eigen.name) : 'Eigener Verein'}</b><small>${lage(da.eigen) || 'Selbst gründen'}</small></button></div></div>`;
+      buehne.innerHTML = `<div class="seite vereinsseite"><h2>Welchen Verein willst du trainieren?</h2><p class="leise">Die Sterne zeigen, wie stark ein Verein ist. Sie kommen aus der Tabelle der letzten Saison.</p><div class="vereinswahl">
+        ${zurWahl().map(v => kachel(v.id, logo(v), v.id === 'vfb' ? 'VfB Stuttgart' : v.name, lage(standLesen(v.id), staerke(v)))).join('')}
+        ${kachel('eigen', wappen(eigener ? eigener.eigen : { name: '?', farben: ['#a3abb7', '#e7eaee'] }), eigener ? sicher(eigener.eigen.name) : 'Eigener Verein', lage(eigener, 'Selbst gründen'))}
+        ${kachel('duell', '<svg viewBox="0 0 100 110" aria-hidden="true"><circle cx="50" cy="55" r="44" fill="#e2001a"/><text x="50" y="69" text-anchor="middle" font-size="40" font-weight="800" fill="#fff">1:1</text></svg>', 'Duell', 'Gegen Freunde')}</div></div>`;
       buehne.onclick = e => {
-        const b = e.target.closest('[data-verein]');
+        const b = e.target.closest('[data-verein]'), id = b && b.dataset.verein;
         if (!b) return;
         ton.klick();
-        if (da[b.dataset.verein]) return beginne(mgr.auffrischen(da[b.dataset.verein]));
-        b.dataset.verein === 'vfb' ? beginne(mgr.neu()) : gruenden();
+        if (id === 'duell') return oeffne('duell');
+        const da = standLesen(id);
+        da ? beginne(mgr.auffrischen(da)) : id === 'eigen' ? gruenden() : beginne(mgr.neu(id));
       };
     }
     const gruenden = () => vereinBauen(buehne, v => v ? beginne(mgr.neu(v)) : vereinWaehlen());
-    function beginne(stand) { st = stand; wahl = null; buehne.onclick = klick; sichern(); male(); }
+    function beginne(stand) { st = stand; speicher.schreib('manager-zuletzt', st.verein); wahl = null; buehne.onclick = klick; sichern(); male(); }
     function baue(id) {
       spielerBauen(buehne, mgr.verein(st, st.verein).farben, id === 'neu' ? null : id, () => { mgr.auffrischen(st); beginne(st); });
     }
@@ -263,7 +257,7 @@ spiele.manager = {
       else if (d.ausbau) { if (ausbau.baue(st, d.ausbau)) ton.tor(); }
       else if (d.tun === 'beste') { mgr.beste(st); wahl = null; }
       else if (d.tun === 'trainer') { mgr.trainerHilft(st); ton.tor(); }
-      else if (d.tun === 'vonvorn') return dialog('<h2>Ganz neu anfangen?</h2><p>Dein Spielstand mit diesem Verein ist dann weg. Deine eigenen Spieler bleiben.</p>', [['Neu anfangen', () => { seite = 'elf'; st.verein === 'vfb' ? beginne(mgr.neu()) : gruenden(); }, true], ['Abbrechen']]);
+      else if (d.tun === 'vonvorn') return dialog('<h2>Ganz neu anfangen?</h2><p>Dein Spielstand mit diesem Verein ist dann weg. Deine eigenen Spieler bleiben.</p>', [['Neu anfangen', () => { seite = 'elf'; st.verein === 'eigen' ? gruenden() : beginne(mgr.neu(st.verein)); }, true], ['Abbrechen']]);
       else if (d.tun === 'muenzen') { profil.muenzen -= 50; st.geld += 1; profilSichern(); }
       else if (d.kauf) {
         const s = S(d.kauf), w = mgr.wert(st, s.id);
@@ -282,7 +276,8 @@ spiele.manager = {
     horcher.forEach(([wo, was, tun]) => wo.addEventListener(was, tun));
     vereinWaehlen();
     return () => {
-      clearInterval(uhr); buehne.onclick = null; $('dialogbox').onclick = null;
+      if (stopp) stopp();
+      buehne.onclick = null; $('dialogbox').onclick = null;
       if (zug && zug.bild) zug.bild.remove();
       horcher.forEach(([wo, was, tun]) => wo.removeEventListener(was, tun));
     };

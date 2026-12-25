@@ -21,6 +21,10 @@
 - [ ] Weitere Ideen: Tippspiel gegen Fritzle oder die Familie, Fankurve mit Geräuschen, Reporter mit eigener Aufnahme, VfB-Zeitreise, Fan-Rang mit Abzeichen
 - [x] Manager nach Julians Ideen: Ziehen, volle Stärke nur auf der richtigen Position, eigener Spieler und Verein, Spielwerte mit Training, Müdigkeit, Champions League und Europa League, Vereinsausbau, Alter, Talente
 - [x] Quartett mit Kilometern und drei Stufen, Abwehrschlacht schwerer
+- [x] Liga-Manager: alle 18 Vereine wählbar, Stärke nach der Abschlusstabelle 2025/26
+- [x] Duell: zu zweit am selben iPad oder mit Codes, ohne Server
+- [ ] Duell auf zwei echten Geräten testen (Code kopieren, verschicken, einfügen)
+- [ ] Online-Liga für mehrere Mitspieler: erst nach Einverständnis der Eltern und mit geschütztem Hosting
 - [ ] Rückmeldungen aus dem Test einarbeiten
 
 - [ ] Lebensläufe von 72 Spielern ergänzen, die beim DFB keine Profilseite haben
@@ -29,5 +33,6 @@
 - [ ] Chat für die Verwandtschaft: geschlossener Kreis, eigener Zugang pro Person. Braucht ein Backend mit Datenbank auf dem Home-Server.
 
 ## Ideen
+- [ ] Fussballspiel zum Selbersteuern (Ansicht von oben, zuerst 5 gegen 5)
 - [ ] Album um 2. Bundesliga und 3. Liga erweitern
 - [ ] Lernbereich mit aktuellen Schulthemen ausbauen

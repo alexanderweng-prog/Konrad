@@ -13,7 +13,7 @@ const HILFE = {
     'Du bekommst Münzen, wenn du ein Spiel zu Ende spielst. Je besser du bist, desto mehr gibt es meistens.',
     'Beim Lernen bekommst du für jede richtige Antwort 3 Münzen.',
     'Im Stickeralbum kostet ein Päckchen 40 Münzen.',
-    'Im VfB-Manager kannst du 50 Münzen in 1 Million für neue Spieler tauschen.',
+    'Im Liga-Manager kannst du 50 Münzen in 1 Million für neue Spieler tauschen.',
   ], ['Wie viele Münzen du hast, steht auf der Startseite ganz oben links.'], 'Allgemein'],
   ton: ['Ton und Lieder', 'Am Anfang ist der Ton aus, damit es im Zimmer leise bleibt.', [
     'Tipp auf der Startseite oben auf <b>Ton ist aus</b>. Dann steht dort <b>Ton ist an</b>.',
@@ -22,8 +22,9 @@ const HILFE = {
     'Mit <b>Schließen</b> hört das Lied auf.',
   ], ['Bei einem Unentschieden kommt keine Meldung.'], 'Allgemein'],
 
-  manager: ['VfB-Manager', 'Du bist der Chef. Du stellst die Mannschaft auf, trainierst sie und willst Meister werden.', [
-    'Such dir den VfB aus. Oder gründe deinen <b>eigenen Verein</b> mit Name und Farben.',
+  manager: ['Liga-Manager', 'Du bist der Chef. Du stellst die Mannschaft auf, trainierst sie und willst Meister werden.', [
+    'Such dir einen von 18 Vereinen aus. Oder gründe deinen <b>eigenen Verein</b> mit Name und Farben.',
+    'Die <b>Sterne</b> zeigen, wie stark ein Verein ist. Mit wenigen Sternen ist es schwerer, Meister zu werden.',
     '<b>Aufstellung:</b> Zieh einen Spieler mit dem Finger auf einen anderen Platz. Von der Bank ziehst du ihn zur Seite aufs Feld.',
     '<b>Training:</b> Tipp auf einen Spieler und dann auf das Plus, zum Beispiel bei Schuss. Dort kannst du auch eigene Spieler erfinden.',
     '<b>Transfers:</b> Hier kaufst und verkaufst du Spieler. Junge Spieler sind teurer, weil sie noch besser werden.',
@@ -31,11 +32,22 @@ const HILFE = {
     'Tipp oben rechts auf <b>Anpfiff</b>. Dann läuft das Spiel.',
     '<b>Europa:</b> Zwischen den Ligaspielen kommt die Champions League. Dafür musst du in der Liga Vierter oder besser werden.',
   ], [
+    'Du kannst mehrere Vereine trainieren. Jeder hat seinen eigenen Spielstand.',
     'Jeder Spieler ist nur auf seiner richtigen Position voll stark. Ein gelber Ring heißt: Er spielt woanders.',
     'Wer oft hintereinander spielt, wird immer schneller müde und schwächer. Gib ihm eine Pause!',
     'Spieler bis 21 Jahre lernen doppelt so schnell. Ab 31 werden sie jede Saison etwas schwächer.',
     'Fanshop und Stadion bringen nach jedem Spiel mehr Geld. Damit lohnt es sich anzufangen.',
     'Keine Lust auf Tüfteln? Tipp auf <b>Beste Elf</b> und beim Training auf <b>Trainer entscheiden lassen</b>.',
+  ], 'Spielen'],
+  duell: ['Duell', 'Dein Team spielt gegen das Team von einem Freund oder von jemandem aus deiner Familie.', [
+    'Du findest das Duell im <b>Liga-Manager</b>, ganz unten bei den Vereinen.',
+    '<b>Zu zweit:</b> Ihr sitzt am selben iPad. Jeder wählt ein Team, eine Aufstellung und eine Taktik. In der Halbzeit dürft ihr umstellen.',
+    '<b>Mit Code:</b> Dein Gegner ist woanders? Tipp auf <b>Code machen</b> und schick ihm den Code.',
+    'Dein Gegner schickt dir auch seinen Code. Füg ihn unten ein und tipp auf <b>Anpfiff</b>.',
+    'Ihr seht beide genau dasselbe Spiel, auch wenn ihr es zu verschiedenen Zeiten anschaut.',
+  ], [
+    'Trainiere dein Team zuerst im Liga-Manager. Dann mach einen neuen Code, damit es im Duell stärker ist.',
+    'Für noch ein Spiel braucht einer von euch einen neuen Code.',
   ], 'Spielen'],
   elfmeter: ['Elfmeterpokal', 'Du schießt Elfmeter und hältst sie auch. Gewinnst du vier Runden, gehört dir der Pokal.', [
     'Such aus, wer für den VfB schießt und wer für den VfB hält. Dann tipp auf <b>Anpfiff</b>.',

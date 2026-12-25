@@ -1,5 +1,5 @@
 'use strict';
-// VfB-Manager, Teil 2: Champions League und Europa League. Vereinfacht: 16 Teams, vier Gruppen, dann Viertelfinale, Halbfinale, Finale.
+// Liga-Manager, Teil 2: Champions League und Europa League. Vereinfacht: 16 Teams, vier Gruppen, dann Viertelfinale, Halbfinale, Finale.
 
 const EUROPA_TEAMS = {};   // id -> { name, wert }; Stärken sind ausgedacht
 const EUROPA_LISTEN = {

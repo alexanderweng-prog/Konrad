@@ -105,11 +105,18 @@ tr.wir td{background:var(--rot);color:#fff;font-weight:700;border-color:var(--ro
 .bau h3{margin-top:10px}
 .baubild .foto,.baubild svg{width:100%;max-width:220px;display:block}
 .bauzahl{font-size:24px;font-weight:700;margin:8px 0 12px}.bauzahl b{font-size:46px;color:var(--rot)}
-.vereinswahl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;margin-top:16px}
-.vereinswahl button{background:var(--beton);border-radius:6px;padding:22px 12px;display:grid;justify-items:center;gap:4px}
+.vereinswahl{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-top:12px}
+.vereinswahl button{background:var(--beton);border-radius:6px;padding:7px 4px;display:grid;justify-items:center;gap:1px}
 .vereinswahl button{min-width:0}
-.vereinswahl img,.vereinswahl svg{height:min(210px,32vh);width:100%;object-fit:contain}
-.vereinswahl b{font-size:25px;margin-top:8px}.vereinswahl small{color:var(--grau);font-size:17px}
+.vereinswahl img,.vereinswahl svg{height:min(66px,8.6vh);width:100%;object-fit:contain}
+.vereinswahl b{font-size:18px;margin-top:2px}.vereinswahl small{color:var(--grau);font-size:15px}.vereinswahl strong{color:var(--rot)}
+.vereinsseite h2{margin-bottom:0}.vereinsseite .leise{margin:0}
+.sterne{color:var(--tinte);letter-spacing:1px}.sterne i{color:#c3c9d1;font-style:normal}
+.duell h3{margin-top:18px}.duell p{margin-bottom:10px}
+.duell select,.duell input,.duell textarea{width:100%;border:2px solid var(--tinte);border-radius:4px;background:#fff;color:var(--tinte);font:inherit;font-size:18px;padding:8px 10px;margin-bottom:10px;-webkit-user-select:text;user-select:text}
+.duell select,.duell input{height:50px}.duell textarea{resize:none;font-size:16px}
+.duellteam{display:flex;align-items:center;gap:14px;margin:4px 0 14px}.duellteam img,.duellteam svg{height:74px;width:68px;object-fit:contain}.duellteam b{display:block;font-size:22px}.duellteam small{color:var(--grau);font-size:17px}
+.halbzeit{position:absolute;inset:0;background:#fff;color:var(--tinte);padding:26px;overflow:auto;z-index:3}.halbzeit .k.rot{color:#fff}
 .reihe{display:flex;align-items:center;gap:10px;width:100%;min-height:50px;padding:6px 4px;border-bottom:1px solid #d5d9df;text-align:left}
 .reihe .n{flex:1;font-weight:600;min-width:0}
 .reihe .n small{display:block;font-weight:500;color:var(--grau);font-size:15px}
@@ -340,3 +347,4 @@ button.stk.an{outline:5px solid var(--rot)}
 .radio p{margin:10px 0}.radio small{display:block;color:#c9ced6}
 .radio iframe{flex:1;min-width:0;height:100px;border:0}
 @media (max-width:760px){.radio{display:block;padding-left:12px}.radio p{margin:8px 0 0}.radio iframe{width:100%}}
+@media (max-width:760px){.vereinswahl{grid-template-columns:repeat(2,minmax(0,1fr))}}

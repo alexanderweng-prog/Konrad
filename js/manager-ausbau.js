@@ -1,5 +1,5 @@
 'use strict';
-// VfB-Manager: Vereinsgelände ausbauen, Alter der Spieler, eigener Nachwuchs
+// Liga-Manager: Vereinsgelände ausbauen, Alter der Spieler, eigener Nachwuchs
 
 /** Je Anlage fünf Stufen. preis[i] = Ausbau von Stufe i+1 auf i+2 in Mio. */
 const ANLAGEN = {

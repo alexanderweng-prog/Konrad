@@ -65,7 +65,7 @@ function staerkeVon(s) {
   if (STARS[s.name]) return STARS[s.name];
   const wuerfel = [...s.id].reduce((h, z) => (h * 31 + z.charCodeAt(0)) >>> 0, 7) % 11 - 5;
   const jung = s.geb && alter(s) < 20 ? -7 : 0;
-  return Math.round(66 + s.verein.tab[0] * .25 + wuerfel + jung + (s.nr && s.nr < 12 ? 3 : 0));
+  return Math.round(65 + s.verein.vorjahr[1] * .1 + wuerfel + jung + (s.nr && s.nr < 12 ? 3 : 0));
 }
 
 // ---------- Stickerbild: Foto aus bilder/spieler/<id>.jpg, sonst neutraler Umriss ----------
