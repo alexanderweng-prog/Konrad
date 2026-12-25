@@ -60,6 +60,7 @@ const ton = {
 // ---------- Dialog ----------
 /** knoepfe: [[Text, Funktion, istHauptknopf], …] – jeder Knopf schliesst den Dialog. */
 function dialog(html, knoepfe) {
+  $('dialogbox').onclick = null;
   $('dialogbox').innerHTML = html + '<div class="knoepfe"></div>';
   const leiste = $('dialogbox').lastChild;
   knoepfe.forEach(([text, tun, haupt]) => {

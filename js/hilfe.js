@@ -22,17 +22,18 @@ const HILFE = {
     'Mit <b>Schließen</b> hört das Lied auf.',
   ], ['Bei einem Unentschieden kommt keine Meldung.'], 'Allgemein'],
 
-  manager: ['VfB-Manager', 'Du bist der Chef vom VfB. Du suchst die Mannschaft aus und willst Deutscher Meister werden.', [
-    'Tipp auf dem Spielfeld einen Spieler an. Dann such rechts aus, wer für ihn spielen soll.',
-    'Such eine Aufstellung aus. <b>4-4-2</b> heißt: 4 in der Abwehr, 4 im Mittelfeld und 2 im Sturm.',
-    'Unter <b>Transfers</b> kannst du Spieler kaufen und verkaufen.',
-    'Tipp oben rechts auf den Knopf mit <b>anpfeifen</b>. Dann läuft das Spiel.',
-    'Unter <b>Tabelle</b> siehst du, auf welchem Platz der VfB steht. Eine Saison hat 34 Spieltage.',
+  manager: ['VfB-Manager', 'Du bist der Chef. Du stellst die Mannschaft auf, trainierst sie und willst Meister werden.', [
+    'Such dir den VfB aus. Oder gründe deinen <b>eigenen Verein</b> mit Name und Farben.',
+    '<b>Aufstellung:</b> Zieh einen Spieler mit dem Finger auf einen anderen Platz. Von der Bank ziehst du ihn zur Seite aufs Feld.',
+    '<b>Training:</b> Tipp auf einen Spieler und dann auf das Plus, zum Beispiel bei Schuss. Dort kannst du auch eigene Spieler erfinden.',
+    '<b>Transfers:</b> Hier kaufst und verkaufst du Spieler.',
+    'Tipp oben rechts auf <b>Anpfiff</b>. Dann läuft das Spiel.',
+    '<b>Europa:</b> Zwischen den Ligaspielen kommt die Champions League. Dafür musst du in der Liga Vierter oder besser werden.',
   ], [
-    'Die große Zahl neben einem Spieler ist seine Stärke. Höher ist besser.',
-    'Der kleine Balken zeigt, wie fit er ist. Wer spielt, wird müde. Wer auf der Bank sitzt, erholt sich.',
-    'Ein gelber Ring heißt: Er spielt auf der falschen Position.',
-    'Keine Lust auf Tüfteln? Tipp auf <b>Beste Elf</b>.',
+    'Jeder Spieler ist nur auf seiner richtigen Position voll stark. Ein gelber Ring heißt: Er spielt woanders.',
+    'Wer oft hintereinander spielt, wird immer schneller müde und schwächer. Gib ihm eine Pause!',
+    'Spieler bis 21 Jahre lernen beim Training doppelt so schnell.',
+    'Keine Lust auf Tüfteln? Tipp auf <b>Beste Elf</b> und beim Training auf <b>Trainer entscheiden lassen</b>.',
   ], 'Spielen'],
   elfmeter: ['Elfmeterpokal', 'Du schießt Elfmeter und hältst sie auch. Gewinnst du vier Runden, gehört dir der Pokal.', [
     'Such aus, wer für den VfB schießt und wer für den VfB hält. Dann tipp auf <b>Anpfiff</b>.',

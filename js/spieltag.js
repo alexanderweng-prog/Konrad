@@ -57,9 +57,9 @@ async function torSchauen() {
 }
 
 /** Konfetti und Jubel über allem. Laufende Spiele pausieren so lange, ein Tipp beendet den Alarm. */
-function torAlarm([wir, die], text) {
+function torAlarm([wir, die], text, ruf = 'TOOOR!', verein = 'VfB') {
   const a = $('alarm');
-  a.innerHTML = `<canvas></canvas><div><p class="torruf">TOOOR!</p><p class="torstand">VfB <b>${wir}:${die}</b></p><p>${sicher(text)}</p>${fritzleBild()}</div>`;
+  a.innerHTML = `<canvas></canvas><div><p class="torruf">${ruf}</p><p class="torstand">${sicher(verein)} <b>${wir}:${die}</b></p><p>${sicher(text)}</p>${fritzleBild()}</div>`;
   a.hidden = false;
   const cv = a.firstChild, c = cv.getContext('2d'), b = cv.width = innerWidth, h = cv.height = innerHeight, ruhig = matchMedia('(prefers-reduced-motion:reduce)').matches;
   const flocken = Array.from({ length: 110 }, () => ({ x: zufall(0, b), y: zufall(-h, h * .4), v: zufall(130, 330), w: zufall(0, 6), g: zufall(8, 17), f: eins(['#fff', '#ffd21f', '#fff', '#1b1d24']) }));
