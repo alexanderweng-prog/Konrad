@@ -81,7 +81,7 @@ function zeichneStart() {
 
 function profilDialog() {
   dialog(`<h2>Dein Trikot</h2><label>Name<input id="eName" maxlength="14" value="${sicher(profil.name)}"></label><label>Rückennummer<input id="eNr" inputmode="numeric" maxlength="2" value="${profil.nr}"></label>`,
-    [['Speichern', () => { profil.name = $('eName').value.trim() || 'Konrad'; profil.nr = klemme(parseInt($('eNr').value, 10) || 10, 1, 99); profilSichern(); zeichneStart(); }, true], ['Abbrechen']]);
+    [['Speichern', () => { profil.name = $('eName').value.trim() || 'Konrad'; profil.nr = klemme(parseInt($('eNr').value, 10) || 1, 1, 99); profilSichern(); zeichneStart(); }, true], ['Abbrechen']]);
 }
 
 $('profil').onclick = profilDialog;

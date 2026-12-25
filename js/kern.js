@@ -22,7 +22,8 @@ const speicher = {
   },
 };
 
-const profil = Object.assign({ name: 'Konrad', nr: 10, muenzen: 60, ton: false, best: {}, sticker: {}, pakete: 3, richtig: 0, lern: {} }, speicher.lies('profil', {}));
+const profil = Object.assign({ name: 'Konrad', nr: 1, muenzen: 60, ton: false, best: {}, sticker: {}, pakete: 3, richtig: 0, lern: {} }, speicher.lies('profil', {}));
+if (!profil.nrNeu) { if (profil.nr === 10) profil.nr = 1; profil.nrNeu = true; } // frühere Vorgabe 10 einmalig auf 1 umstellen
 const profilSichern = () => speicher.schreib('profil', profil);
 
 /** Speichert einen Bestwert und sagt, ob er neu ist. */
