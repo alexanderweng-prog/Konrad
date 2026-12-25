@@ -8,7 +8,7 @@ spiele.elfmeter = {
     const TOR = { l: 190, r: 810, o: 130, u: 405 }, PUNKT = [500, 575];
     const RUNDEN = ['Achtelfinale', 'Viertelfinale', 'Halbfinale', 'Finale'];
     const BANNER = ['Auf gehts, VfB', 'Cannstatter Kurve', 'Weiß und Rot', 'Seit 1893'];
-    let runde = 0, gegnerListe = mische(GEGNER), gegner, wir, die, phase, uhr, ziel, ring, keeper, flug, meldung, ecken = [], schuetzen = vfbElf('MS'), tormann = vfbElf('T')[0];
+    let runde = 0, gegnerListe = mische(GEGNER), gegner, wir, die, phase, uhr, ziel, ring, keeper, flug, meldung, ecken = [], schuetzen, tormann, stopp = null;
 
     const neueRunde = () => { gegner = gegnerListe[runde % gegnerListe.length]; wir = []; die = []; bereit('schiessen'); };
     const bereit = p => {
@@ -49,7 +49,7 @@ spiele.elfmeter = {
       const vorbei = wir.length >= 5 && die.length >= 5 ? wir.length === die.length && a !== b : a > b + restDie || b > a + restWir;
       if (!vorbei) return bereit(wir.length > die.length ? 'halten' : 'schiessen');
       if (a < b) {
-        spielende('Ausgeschieden', `${a}:${b} gegen ${gegner.name}. Du hast ${runde} ${runde === 1 ? 'Runde' : 'Runden'} gewonnen.`, 5 + runde * 10, () => { runde = 0; schuetzen = vfbElf('MS'); tormann = vfbElf('T')[0]; gegnerListe = mische(GEGNER); neueRunde(); });
+        spielende('Ausgeschieden', `${a}:${b} gegen ${gegner.name}. Du hast ${runde} ${runde === 1 ? 'Runde' : 'Runden'} gewonnen.`, 5 + runde * 10, mannschaft);
         return bereit('ende');
       }
       runde++;
@@ -59,8 +59,38 @@ spiele.elfmeter = {
       bereit('ende');
     }
 
-    neueRunde();
-    return leinwand(buehne, {
+    /** Vor dem Turnier: Schütze (oder alle im Wechsel) und Torwart aussuchen. Die letzte Wahl bleibt gemerkt. */
+    function mannschaft() {
+      if (stopp) stopp();
+      stopp = null;
+      $('info').textContent = '';
+      const feld = vereine.vfb.spieler.filter(s => s.pos !== 'T').sort((a, b) => 'SMAX'.indexOf(a.pos) - 'SMAX'.indexOf(b.pos)), tor = vereine.vfb.spieler.filter(s => s.pos === 'T');
+      const wahl = { schuetze: 'alle', torwart: tor[0].id, ...profil.elfmeter };
+      if (!feld.some(s => s.id === wahl.schuetze)) wahl.schuetze = 'alle';
+      if (!tor.some(s => s.id === wahl.torwart)) wahl.torwart = tor[0].id;
+      const knopf = (s, art) => `<button class="stk" data-art="${art}" data-wahl="${s.id}">${portrait(s)}<b>${sicher(nachname(s))}</b></button>`;
+      buehne.innerHTML = `<div class="seite aufstellen"><div class="anpfiff"><h3>Wer schießt für den VfB?</h3><button class="k rot" id="los">Anpfiff</button></div>
+        <div class="sticker"><button class="stk" data-art="schuetze" data-wahl="alle"><div class="foto alle">Alle</div><b>Im Wechsel</b></button>${feld.map(s => knopf(s, 'schuetze')).join('')}</div>
+        <h3>Wer steht im Tor?</h3><div class="sticker">${tor.map(s => knopf(s, 'torwart')).join('')}</div></div>`;
+      const zeige = () => buehne.querySelectorAll('[data-art]').forEach(b => { const an = wahl[b.dataset.art] === b.dataset.wahl; b.classList.toggle('an', an); b.setAttribute('aria-pressed', an); });
+      buehne.firstChild.onclick = e => {
+        const b = e.target.closest('button');
+        if (!b) return;
+        if (b.id === 'los') return los(wahl);
+        wahl[b.dataset.art] = b.dataset.wahl; ton.klick(); zeige();
+      };
+      zeige(); fotosLaden(buehne);
+    }
+    function los(wahl) {
+      profil.elfmeter = wahl; profilSichern();
+      schuetzen = wahl.schuetze === 'alle' ? vfbElf('MS') : [spieler[wahl.schuetze]];
+      tormann = spieler[wahl.torwart];
+      runde = 0; ecken = []; gegnerListe = mische(GEGNER);
+      buehne.innerHTML = '';
+      neueRunde();
+      stopp = leinwand(buehne, spielfeld);
+    }
+    const spielfeld = {
       runter(x, y) {
         if (phase === 'schiessen') { ziel = [x, y - 45]; uhr = 0; }
         else if (phase === 'halten' && flug.t > 0 && !keeper.nach) keeper.nach = [klemme(x, TOR.l, TOR.r), klemme(y, TOR.o, TOR.u)];
@@ -118,7 +148,7 @@ spiele.elfmeter = {
           kreis(c, ziel[0], ziel[1], 5, '#ffd21f');
         }
         // Wer gerade für den VfB dran ist
-        const dran = halten ? tormann : schuetzen[(phase === 'pause' ? wir.length - 1 : wir.length) % 5];
+        const dran = halten ? tormann : schuetzen[(phase === 'pause' ? wir.length - 1 : wir.length) % schuetzen.length];
         if (phase !== 'ende') plakette(c, dran, 110, 530, 72, halten ? '#ffb000' : '#fff', true);
         // Anzeigetafel
         c.fillStyle = '#1b1d24'; c.fillRect(270, 12, 460, 78);
@@ -138,6 +168,8 @@ spiele.elfmeter = {
           schreibe(c, meldung.text, 500, 480, 66, '#fff', 'center', 800);
         }
       },
-    });
+    };
+    mannschaft();
+    return () => stopp && stopp();
   },
 };

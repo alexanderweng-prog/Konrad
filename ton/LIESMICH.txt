@@ -1,0 +1,2 @@
+Hier die Vereinshymne als hymne.mp3 ablegen (genau dieser Name).
+Ohne Datei spielt die App eine eigene kurze Siegesfanfare.

@@ -12,7 +12,7 @@ self.addEventListener('install', e => {
 self.addEventListener('activate', e => e.waitUntil(self.clients.claim()));
 self.addEventListener('fetch', e => {
   const url = new URL(e.request.url);
-  if (e.request.method !== 'GET' || url.origin !== location.origin) return; // Ergebnisse kommen immer live
+  if (e.request.method !== 'GET' || url.origin !== location.origin || url.pathname.includes('/ton/')) return; // Ergebnisse live, Musik lädt der Browser in Stücken
   e.respondWith((async () => {
     const lager = await caches.open(SPEICHER);
     try {

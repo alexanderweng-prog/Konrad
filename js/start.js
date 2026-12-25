@@ -90,6 +90,10 @@ $('ton').onclick = () => { profil.ton = !profil.ton; profilSichern(); zeichneSta
 $('zurueck').onclick = zurueck;
 bildOder($('maskottchen'), 'bilder/maskottchen.png', FUCHS, src => { figurBild = src; });
 bildOder($('wappen'), 'bilder/wappen.png', '');
+// Sticker von Spielern, die nicht mehr im Kader sind, aufräumen
+for (const id of Object.keys(profil.sticker)) if (!spieler[id]) delete profil.sticker[id];
 zeichneStart();
 tabelleLaden();
+siegFeiern();
+document.addEventListener('visibilitychange', () => { if (!document.hidden) siegFeiern(); });
 if ('serviceWorker' in navigator && location.protocol.startsWith('http')) navigator.serviceWorker.register('sw.js').catch(() => { });

@@ -104,9 +104,8 @@ function plakette(c, s, x, y, r, rand = '#fff', name = false) {
     c.fillStyle = '#1b1d24'; c.fillRect(x - b / 2, y + r + 2, b, 34); schreibe(c, nachname(s), x, y + r + 20, 24);
   }
 }
-/** Gemischte VfB-Spieler für die gewünschten Positionen, z. B. 'MS'. Wer ein Foto hat, kommt zuerst. */
-const vfbElf = positionen => mische(vereine.vfb.spieler.filter(s => positionen.includes(s.pos))).sort((a, b) => OHNE_FOTO.has(a.id) - OHNE_FOTO.has(b.id));
-const OHNE_FOTO = new Set(['vfb-lazar-jovanovic', 'vfb-tim-van-der-leij']);
+/** Gemischte VfB-Spieler für die gewünschten Positionen, z. B. 'MS'. */
+const vfbElf = positionen => mische(vereine.vfb.spieler.filter(s => positionen.includes(s.pos)));
 
 const TITEL = { W: 'Weltmeister', C: 'Champions-League-Sieger', E: 'Europa-League-Sieger', M: 'Deutscher Meister', P: 'DFB-Pokalsieger', Z: 'Meister der 2. Bundesliga', U: 'U21-Europameister', K: 'Bundesliga-Torschützenkönig' };
 

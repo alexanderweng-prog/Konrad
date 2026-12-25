@@ -266,11 +266,11 @@ svw: `010296;Österreich;;;;;Werder Bremen 26
 180803;Niederlande;;12,0,2;;;Werder Bremen 26
 180890;D;;;;;Viktoria Aschaffenburg 09-09/Wehen Wiesbaden 11-19/Hansa Rostock 19-24
 190299;Belgien;31,0;102,0,20;;;Werder Bremen 23
-190807;D;;8,0,0;;;Werder Bremen 26
+090807;D;;8,0,0;;;Werder Bremen 26
 210494;D;;240,20,39;;U1M2P1;Bayern München 12-15/Kaiserslautern 13-13/Hertha BSC 15-18/Leverkusen 18-21/Werder Bremen 21
 210703;Polen;;7,0,0;;;Werder Bremen 26
 220206;D;8,1;11,1,0;;;Werder Bremen 25
-230307;D;;;;;
+260307;D;;;;;
 250304;D;20,1;40,3,5;;Z1;Schalke 21-24/Werder Bremen 24
 250607;D;15,1;16,1,1;;;Werder Bremen 24/Dynamo Dresden 26
 270999;D;11,0;76,4,4;;;Osnabrück 18-20/Werder Bremen 20
@@ -307,7 +307,7 @@ koe: `020405;D;;5,1,1;;;Viktoria Köln 23-25/Köln 26
 160299;Bosnien und Herzegowina;;2,0,0;;Z1;Köln 25/Preußen Münster 26
 170597;Belgien;14,1;22,1,3;;;Köln 25
 180798;Ghana;;6,0,2;;;Köln 26
-190108;Großbritannien;;6,0,0;;;Köln 26
+180108;Großbritannien;;6,0,0;;;Köln 26
 190596;D;24,5;187,31,7;7,2;Z1;Eintracht Frankfurt 14-16/Hamburger SV 16-18/Freiburg 18-20/Wolfsburg 21-23/Köln 23
 210198;Kroatien;;104,3,16;;;Stuttgart 18-23/Köln 26
 220601;D;26,0;116,3,23;;P2;Nürnberg 20-22/Schalke 22-23/Mainz 23-24/Bochum 25-25/Köln 25
@@ -435,7 +435,7 @@ fcu: `010199;Elfenbeinküste;;9,1,0;;;Union Berlin 26
 040892;Dänemark;30,0;162,0,10;;;Eintracht Frankfurt 18-20/Schalke 20-21/Union Berlin 21
 060197;Schweiz;;14,1,2;;;Union Berlin 26
 060703;Belgien;;12,0,6;;;Union Berlin 26
-070306;D;;;;;
+070906;D;;;;;
 070996;D;22,1;110,12,12;;;Heidenheim 15-19/Darmstadt 19-24/Union Berlin 22/Schalke 23-23
 081104;D;33,5;33,5,1;;;Paderborn 23-25/Union Berlin 25
 090499;Frankreich;13,1;65,2,8;;;Hoffenheim 22-25/Union Berlin 25
@@ -488,6 +488,6 @@ Wael Mohya;D;15,2;29,6,2;;;Mönchengladbach 25`,
 // Bundesliga-Tore 2025/26 der Spieler ohne DFB-Profil, Quelle: OpenLigaDB (von Freiwilligen gepflegt). Wer fehlt, hat dort kein Tor.
 toreOhneProfil({
   'Jens Stage': 10, 'Rômulo': 9, 'Fábio Vieira': 7, 'Malik Tillman': 6, 'Oliver Burke': 6, 'Christian Kofane': 5, 'Albert Sambi Lokonga': 5, 'Andrej Ilic': 5, 'Ritsu Doan': 5,
-  'Samuel Mbangula': 3, 'Martin Terrier': 3, 'Eren Sami Dinkci': 3, 'Adam Daghim': 2, 'Andreas Hanche-Olsen': 2, 'Silvan Widmer': 2, 'Stefan Bell': 2, 'Danny da Costa': 2, 'Johan Bakayoko': 2,
+  'Martin Terrier': 3, 'Eren Sami Dinkci': 3, 'Adam Daghim': 2, 'Silvan Widmer': 2, 'Stefan Bell': 2, 'Danny da Costa': 2, 'Johan Bakayoko': 2,
   'Kaishu Sano': 1, 'Vladimír Coufal': 1, 'Albian Hajdari': 1, 'Lucas Vázquez': 1, 'Kacper Potulski': 1, 'Nicolás Capaldo': 1, 'Valentin Gendrey': 1, 'Robin Hranac': 1, 'Patrick Osterhage': 1, 'Marin Ljubicic': 1,
 });

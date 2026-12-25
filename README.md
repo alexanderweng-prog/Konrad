@@ -21,6 +21,7 @@ Den Port kannst du in `compose.yaml` ändern, falls 8097 belegt ist.
 |---|---|
 | `bilder/wappen.png` | Wappen auf der Startseite |
 | `bilder/maskottchen.png` | Figur auf der Startseite und in den Lernspielen (ohne Datei: ein Fuchs), am besten mit durchsichtigem Hintergrund |
+| `ton/hymne.mp3` | Vereinshymne, spielt nach einem VfB-Sieg beim nächsten Öffnen |
 | `bilder/spieler/<id>.jpg` | Spielerfoto, hochkant etwa 300 × 330 Pixel |
 
 Alle Datei-Namen stehen in `bilder/spieler/LISTE.csv`, z. B. `vfb-deniz-undav.jpg`. Fehlt ein Foto, zeigt die App einen Umriss im Vereinstrikot.
@@ -29,8 +30,7 @@ Alle Datei-Namen stehen in `bilder/spieler/LISTE.csv`, z. B. `vfb-deniz-undav.jp
 
 - **Kapitel:** gleiches Format wie in der Lernapp Familie Weng. Datei nach `inhalt/` kopieren, in `index.html` eintragen (vor `js/start.js`).
 - **Weitere Ligen:** `daten/bundesliga1.js` als Vorlage kopieren, Vereine eintragen, in `index.html` einbinden. Das Album zeigt dann eine Ligaauswahl. Der Manager spielt weiter in der ersten Liga.
-- **Kader:** Quelle ist das DFB-Datencenter, Stand 24.12.2026. Nach dem Wintertransferfenster von Hand nachtragen.
-  Arthur (Leverkusen, Bremen) und Eren Dinkci (Freiburg, Bremen) stehen dort bei zwei Vereinen und darum auch hier.
+- **Kader:** nach den Listen auf sportschau.de, Stand 25.12.2026. Nach dem Wintertransferfenster von Hand nachtragen.
 - **Profile:** `daten/bundesliga1-profile.js` (Bundesliga-Zahlen, Titel, Stationen) stammt aus den Profilseiten des DFB-Datencenters. Es kennt nur Vereine in Deutschland.
 - **Spielstärken** im Manager sind erfunden (`js/kader.js`).
 

@@ -15,5 +15,6 @@ services:
       - ./js:/usr/share/nginx/html/js:ro
       - ./daten:/usr/share/nginx/html/daten:ro
       - ./inhalt:/usr/share/nginx/html/inhalt:ro
+      - ./ton:/usr/share/nginx/html/ton:ro
       - ./bilder:/usr/share/nginx/html/bilder:ro
     security_opt: ["no-new-privileges:true"]
