@@ -8,7 +8,7 @@
 - [x] VfB-Fotos in allen Fussballspielen (Elfmeter, Torwand, Hochhalten, Abwehrschlacht, Manager, Quartett)
 - [x] Fotos von 489 Spielern der anderen 17 Vereine eingebaut
 - [ ] 31 Spieler ohne Foto, siehe `bilder/spieler/LISTE.csv`
-- [ ] Repo auf privat stellen (Wappen, Maskottchen, Fotos)
+- [x] Repo auf privat gestellt (Wappen, Maskottchen, Fotos)
 - [ ] Auf den Home-Server bringen, Zugangsschutz einrichten, auf dem iPad testen
 - [x] Privates GitHub-Repo angelegt (Konrad)
 - [ ] Rückmeldungen aus dem Test einarbeiten
