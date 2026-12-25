@@ -16,7 +16,7 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const lager = await caches.open(SPEICHER);
     try {
-      const antwort = await fetch(e.request, { signal: AbortSignal.timeout(6000) });
+      const antwort = await fetch(e.request, { cache: 'no-cache', signal: AbortSignal.timeout(6000) });
       if (antwort.ok && !antwort.redirected) lager.put(e.request, antwort.clone());
       return antwort;
     } catch (fehler) {
