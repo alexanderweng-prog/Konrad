@@ -74,7 +74,7 @@ const mgr = {
     if (eigenerVerein) {
       const letzter = ligen[0].vereine.find(v => v.vorjahr[0] === ligen[0].vereine.length);
       Object.assign(st, { eigen: eigenerVerein, ersetzt: letzter.id, geld: 20 });
-      const topf = mische(Object.values(spieler).filter(s => s.verein.id !== 'vfb' && s.staerke >= 66 && s.staerke <= 75));
+      const topf = mische(Object.values(spieler).filter(s => !s.ausland && s.verein.id !== 'vfb' && s.staerke >= 66 && s.staerke <= 75));
       st.kader = [['T', 2], ['A', 7], ['M', 7], ['S', 4]].flatMap(([p, n]) => topf.filter(s => s.pos === p).slice(0, n).map(s => s.id));
     } else st.kader = vereine[wahl].spieler.map(s => s.id);
     return mgr.neueSaison(st);
@@ -89,6 +89,7 @@ const mgr = {
     st.kader = st.kader.filter(id => mgr.gibtEs(st, id));
     mgr.eigeneDazu(st);
     st.markt = st.markt.filter(id => mgr.gibtEs(st, id));
+    if (st.angebot === undefined) mgr.neuerMarkt(st);               // Spielstände von vor dem Auslandsmarkt
     if (st.kader.length < vorher || st.elf.some(id => !st.kader.includes(id))) mgr.beste(st);
     return st;
   },
@@ -136,9 +137,12 @@ const mgr = {
   },
   neuerMarkt(st) {
     const drin = new Set(st.kader), alle = Object.values(spieler).filter(s => !drin.has(s.id) && !ausbau.zuAlt(st, s.id));
-    const bezahlbar = mische(alle.filter(s => mgr.wert(st, s.id) <= st.geld)).sort((a, b) => b.staerke - a.staerke);
-    // ein paar bezahlbare gute, dazu zufällige aus der ganzen Liga
-    st.markt = [...new Set([...mische(bezahlbar.slice(0, 40)).slice(0, 4), ...mische(alle.filter(s => s.staerke > 68)).slice(0, 5)].map(s => s.id))];
+    // Je Topf ein paar bezahlbare gute, dazu zufällige andere: sechs aus der Bundesliga, fünf aus dem Ausland
+    const zieh = (topf, gute, andere) => [...mische(mische(topf.filter(s => mgr.wert(st, s.id) <= st.geld)).sort((a, b) => b.staerke - a.staerke).slice(0, gute * 10)).slice(0, gute), ...mische(topf.filter(s => s.staerke > 68)).slice(0, andere)];
+    st.markt = [...new Set([...zieh(alle.filter(s => !s.ausland), 3, 3), ...zieh(alle.filter(s => s.ausland), 2, 3)].map(s => s.id))];
+    // Manchmal will ein Verein aus dem Ausland einen von uns und zahlt mehr als sonst
+    const begehrt = st.kader.filter(id => !eigene[id] && mgr.staerke(st, id) >= 72), id = Math.random() < .3 && eins(begehrt), kaeufer = id && eins(Object.values(EUROPA_TEAMS).filter(t => t !== mgr.spieler(st, id).verein));
+    st.angebot = id ? { id, verein: kaeufer.id, geld: Math.round(mgr.wert(st, id) * (1.1 + Math.random() * .4) * 10) / 10 } : null;
   },
 
   // ---------- Training ----------

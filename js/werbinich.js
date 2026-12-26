@@ -17,7 +17,7 @@ spiele.werbinich = {
       buehne.firstChild.onclick = e => {
         const b = e.target.closest('[data-w]');
         if (!b) return;
-        topf = mische(b.dataset.w === 'vfb' ? vereine.vfb.spieler : Object.values(spieler));
+        topf = mische(b.dataset.w === 'vfb' ? vereine.vfb.spieler : Object.values(spieler).filter(s => !s.ausland));
         runde = punkte = 0;
         ton.klick(); naechster();
       };

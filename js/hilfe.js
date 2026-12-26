@@ -28,6 +28,7 @@ const HILFE = {
     '<b>Aufstellung:</b> Zieh einen Spieler mit dem Finger auf einen anderen Platz. Von der Bank ziehst du ihn zur Seite aufs Feld.',
     '<b>Training:</b> Tipp auf einen Spieler und dann auf das Plus, zum Beispiel bei Schuss. Dort kannst du auch eigene Spieler erfinden.',
     '<b>Transfers:</b> Hier kaufst und verkaufst du Spieler. Junge Spieler sind teurer, weil sie noch besser werden.',
+    '<b>Ausland:</b> Auf dem Markt sind auch Stars aus anderen Ländern. Manchmal will ein Verein aus dem Ausland einen von deinen Spielern und zahlt extra viel.',
     '<b>Verein:</b> Bau dein Stadion, die Trainingsplätze, den Fanshop und mehr aus. Das bringt Geld und bessere Spieler.',
     'Tipp oben rechts auf <b>Anpfiff</b>. Dann läuft das Spiel.',
     '<b>Spieler:</b> Hier siehst du, wer in der Liga die meisten Tore, Vorlagen und Karten hat.',

@@ -58,10 +58,11 @@ spiele.manager = {
         }).join('')}</div>`;
       },
       markt() {
-        const tausch = Math.floor(profil.muenzen / 50);
-        return `<div class="zwei"><div><h3>Kaufen</h3><p class="leise">Du hast ${mgr.geld(st.geld)} Nach jedem Spieltag gibt es neue Angebote.</p>${st.markt.map(id => zeile(id, `, ${spieler[id].verein.name}, <b>${mgr.geld(mgr.wert(st, id))}</b>`, 'data-kauf')).join('')}
+        const tausch = Math.floor(profil.muenzen / 50), a = st.angebot && st.kader.includes(st.angebot.id) && st.angebot;
+        const angebote = ausland => st.markt.filter(id => !!spieler[id].ausland === ausland).map(id => zeile(id, `, ${spieler[id].verein.name}, <b>${mgr.geld(mgr.wert(st, id))}</b>`, 'data-kauf')).join('');
+        return `<div class="zwei"><div><h3>Kaufen</h3><p class="leise">Du hast ${mgr.geld(st.geld)} Nach jedem Spieltag gibt es neue Angebote.</p>${angebote(false)}<h3>Aus dem Ausland</h3>${angebote(true)}
           <div class="wahl" style="margin-top:14px"><button data-tun="muenzen" ${tausch ? '' : 'disabled'}>50 Münzen in 1 Mio. tauschen (du hast ${profil.muenzen})</button></div></div>
-          <div><h3>Verkaufen</h3><p class="leise">Du bekommst 80 % vom Marktwert.</p>${st.kader.filter(id => !eigene[id]).sort((a, b) => mgr.staerke(st, b) - mgr.staerke(st, a)).map(id => zeile(id, `, ${mgr.geld(mgr.wert(st, id) * .8)}`, 'data-verkauf')).join('')}</div></div>`;
+          <div>${a ? `<h3>Angebot aus dem Ausland</h3><p>${EUROPA_TEAMS[a.verein].name} will ${sicher(S(a.id).name)} kaufen und zahlt <b>${mgr.geld(a.geld)}</b> Das Angebot gilt bis zum nächsten Spiel.</p>${zeile(a.id, `, <b>${mgr.geld(a.geld)}</b>`, 'data-angebot')}` : ''}<h3>Verkaufen</h3><p class="leise">Du bekommst 80 % vom Marktwert.</p>${st.kader.filter(id => !eigene[id]).sort((a, b) => mgr.staerke(st, b) - mgr.staerke(st, a)).map(id => zeile(id, `, ${mgr.geld(mgr.wert(st, id) * .8)}`, 'data-verkauf')).join('')}</div></div>`;
       },
       tabelle: () => `<div class="zwei"><div><h3>Deine Saison</h3><p>${praemienText()}</p>${tabellenHtml(mgr.rangliste(st), true)}<div class="wahl" style="margin-top:16px"><button data-tun="praemien">Alle Prämien</button><button data-tun="vonvorn">Ganz neu anfangen</button></div></div><div><h3>${st.tag ? `Ergebnisse vom ${st.tag}. Spieltag` : 'Noch kein Spieltag gespielt'}</h3>${partien(st.ergebnisse)}</div></div>`,
       spieler: () => statistikSeite(st, statWas),
@@ -283,10 +284,10 @@ spiele.manager = {
         const s = S(d.kauf), w = mgr.wert(st, s.id);
         if (w > st.geld) return dialog(`<h2>Zu teuer</h2><p>${sicher(s.name)} kostet ${mgr.geld(w)} Du hast ${mgr.geld(st.geld)}</p>`, [['Verstanden', null, true]]);
         return dialog(`<h2>${sicher(s.name)} kaufen?</h2><p>${POSITION[s.pos]}, ${ausbau.alter(st, s.id)} Jahre, Stärke ${mgr.staerke(st, s.id)}. Er ${ausbau.entwicklung(ausbau.alter(st, s.id)).replace('im besten Alter', 'ist im besten Alter')}.</p><p>Er kostet ${mgr.geld(w)}</p>`, [['Kaufen', () => { st.geld -= w; st.kader.push(s.id); st.markt = st.markt.filter(i => i !== s.id); sichern(); male(); }, true], ['Abbrechen']]);
-      } else if (d.verkauf) {
-        const s = S(d.verkauf), w = mgr.wert(st, s.id) * .8, rest = st.kader.filter(i => i !== s.id);
+      } else if (d.verkauf || d.angebot) {
+        const s = S(d.verkauf || d.angebot), w = d.angebot ? st.angebot.geld : mgr.wert(st, s.id) * .8, rest = st.kader.filter(i => i !== s.id);
         if (rest.length < 14 || !rest.some(i => S(i).pos === 'T')) return dialog('<h2>Geht nicht</h2><p>Du brauchst mindestens 14 Spieler und einen Torwart.</p>', [['Verstanden', null, true]]);
-        return dialog(`<h2>${sicher(s.name)} verkaufen?</h2><p>Du bekommst ${mgr.geld(w)}</p>`, [['Verkaufen', () => { st.geld += w; st.kader = rest; delete st.plus[s.id]; delete st.talente[s.id]; if (!spieler[s.id]) delete st.stat[s.id]; if (st.elf.includes(s.id)) mgr.beste(st); sichern(); male(); }, true], ['Abbrechen']]);
+        return dialog(`<h2>${sicher(s.name)} verkaufen?</h2><p>${d.angebot ? `${EUROPA_TEAMS[st.angebot.verein].name} zahlt dir` : 'Du bekommst'} ${mgr.geld(w)}</p>`, [['Verkaufen', () => { st.geld += w; st.kader = rest; delete st.plus[s.id]; delete st.talente[s.id]; if (!spieler[s.id]) delete st.stat[s.id]; if (st.elf.includes(s.id)) mgr.beste(st); sichern(); male(); }, true], ['Abbrechen']]);
       } else if (d.tun === 'anpfiff') return anpfiff();
       else return;
       sichern(); male();

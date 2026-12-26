@@ -14,7 +14,7 @@ function richtigGezaehlt() {
 
 spiele.album = {
   titel: 'Stickeralbum', von: 'lernen',
-  kurz: () => `${Object.keys(profil.sticker).length} von ${Object.keys(spieler).length}`,
+  kurz: () => `${Object.keys(profil.sticker).length} von ${Object.values(spieler).filter(s => !s.ausland).length}`,
   start(buehne) {
     let l = ligen[0], v = l.vereine[0];
     const hat = s => profil.sticker[s.id] || 0;
@@ -22,7 +22,7 @@ spiele.album = {
 
     function male() {
       const voll = v.spieler.filter(hat).length;
-      $('info').textContent = `${Object.keys(profil.sticker).length} von ${Object.keys(spieler).length} Stickern`;
+      $('info').textContent = `${Object.keys(profil.sticker).length} von ${Object.values(spieler).filter(s => !s.ausland).length} Stickern`;
       buehne.innerHTML = `<div class="seite album">
         <div class="wahl"><button class="k rot" id="auf" ${profil.pakete ? '' : 'disabled'}>Päckchen öffnen (${profil.pakete})</button><button class="k" id="kauf" ${profil.muenzen >= PAKET_PREIS ? '' : 'disabled'}>Kaufen für ${PAKET_PREIS} von ${profil.muenzen} Münzen</button><button class="k" id="tausch" ${doppelte() >= 4 && voll < v.spieler.length ? '' : 'disabled'}>4 Doppelte tauschen (${doppelte()})</button></div>
         ${ligen.length > 1 ? `<div class="wahl">${ligen.map((x, i) => `<button data-l="${i}" class="${x === l ? 'an' : ''}">${x.name}</button>`).join('')}</div>` : ''}

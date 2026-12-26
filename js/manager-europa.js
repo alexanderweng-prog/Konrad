@@ -8,6 +8,19 @@ const EUROPA_LISTEN = {
 };
 for (const art in EUROPA_LISTEN) EUROPA_LISTEN[art] = EUROPA_LISTEN[art].split('|').map((t, i) => { const [, name, wert] = t.match(/^(.+) (\d+)$/); EUROPA_TEAMS[art + i] = { id: art + i, name, wert: wert - 2 }; return art + i; });
 
+/** Kader ausländischer Vereine (daten/ausland.js). Diese Spieler gibt es nur im Liga-Manager, nicht im Album oder Quartett. */
+function ausland(proVerein) {
+  for (const [name, v] of Object.entries(proVerein)) {
+    const team = Object.values(EUROPA_TEAMS).find(t => t.name === name);
+    team.farben = v.farben;
+    team.spieler = ['T', 'A', 'M', 'S'].flatMap(pos => v[pos].split('|').map(zeile => {
+      const [, nr, wer, datum, staerke] = zeile.match(/^(\d+) (.+) (\d{6}) (\d+)$/), jahr = +datum.slice(4);
+      const s = { id: `${team.id}-${alsDatei(wer)}`, nr: +nr, name: wer, pos, geb: new Date((jahr > 26 ? 1900 : 2000) + jahr, datum.slice(2, 4) - 1, +datum.slice(0, 2)), verein: team, staerke: +staerke, ausland: true };
+      return spieler[s.id] = s;
+    }));
+  }
+}
+
 const EUROPA_NAME = { CL: 'Champions League', EL: 'Europa League' };
 const EUROPA_TAGE = [2, 4, 6, 9, 11, 13, 21, 23, 26, 28, 33];   // so viele Ligaspiele müssen vor der Runde gespielt sein
 const EUROPA_RUNDEN = ['1. Gruppenspiel', '2. Gruppenspiel', '3. Gruppenspiel', '4. Gruppenspiel', '5. Gruppenspiel', '6. Gruppenspiel', 'Viertelfinale, Hinspiel', 'Viertelfinale, Rückspiel', 'Halbfinale, Hinspiel', 'Halbfinale, Rückspiel', 'Finale'];

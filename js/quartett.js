@@ -24,7 +24,7 @@ spiele.quartett = {
   start(buehne) {
     const RUNDEN = 20;
     let stufe, meine, seine, topf, ichDran, runde, offenGelegt, gewaehlt;
-    const moeglich = s => s.geb && s.km && s.profil && s.profil.spiele; // nur Spieler, die regelmässig spielen
+    const moeglich = s => !s.ausland && s.geb && s.km && s.profil && s.profil.spiele; // nur Spieler, die regelmässig spielen
     const alle = Object.values(spieler).filter(moeglich);
     /** Wie gut ist dieser Wert? Anteil der Karten, die er schlägt (0 bis 1). */
     const guete = (k, s) => alle.filter(a => TRUMPF[k].wert(a) < TRUMPF[k].wert(s)).length / alle.length;

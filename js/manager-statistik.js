@@ -6,12 +6,12 @@ const STAT = { tore: 1, vorlagen: 2, gelb: 3, rot: 4, null: 5 };
 const statistik = {
   /** Die üblichen Verdächtigen eines Computer-Vereins: [Kürzel, Platz], ohne Spieler, die bei uns sind. */
   stamm(st, verein) {
-    const frei = vereine[verein].spieler.filter(s => !st.kader.includes(s.id)).sort((a, b) => b.staerke - a.staerke);
+    const frei = (vereine[verein] || EUROPA_TEAMS[verein]).spieler.filter(s => !st.kader.includes(s.id)).sort((a, b) => b.staerke - a.staerke);
     return [['T', 1], ['A', 5], ['M', 5], ['S', 3]].flatMap(([p, n]) => frei.filter(s => mgr.heimat(s) === p).slice(0, n).map(s => [s.id, p]));
   },
   team(st, verein) {
     if (verein === st.verein) { const pl = FORMATIONEN[st.formation].split(' '); return st.elf.map((id, i) => [id, pl[i]]); }
-    return vereine[verein] ? statistik.stamm(st, verein) : [];     // Vereine aus dem Ausland haben keine Spieler
+    return (vereine[verein] || EUROPA_TEAMS[verein]).spieler ? statistik.stamm(st, verein) : [];     // nicht jeder Verein aus dem Ausland hat einen Kader
   },
   /** Zieht einen Spieler nach Platz und Können; ohne = dieser nicht. */
   zieh(st, team, gewicht, wert, ohne) {
