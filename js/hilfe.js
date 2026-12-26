@@ -32,6 +32,7 @@ const HILFE = {
     'Tipp oben rechts auf <b>Anpfiff</b>. Dann läuft das Spiel.',
     '<b>Spieler:</b> Hier siehst du, wer in der Liga die meisten Tore, Vorlagen und Karten hat.',
     '<b>Europa:</b> Zwischen den Ligaspielen kommt die Champions League. Dafür musst du in der Liga Vierter oder besser werden.',
+    '<b>Prämien:</b> Am Saisonende gibt es Geld. Je besser dein Platz, desto mehr. Im Europapokal gibt es Geld fürs Mitmachen und für jede Runde, die du schaffst.',
   ], [
     'Du kannst mehrere Vereine trainieren. Jeder hat seinen eigenen Spielstand.',
     'Jeder Spieler ist nur auf seiner richtigen Position voll stark. Ein gelber Ring heißt: Er spielt woanders.',

@@ -26,6 +26,9 @@ const eigene = speicher.lies('eigene', {});      // selbst erstellte Spieler: id
 const eigeneSichern = () => speicher.schreib('eigene', eigene);
 const grundwerte = new Map();
 
+/** Prämie am Saisonende in Mio., je nach Platz 1 bis 18. */
+const LIGA_PRAEMIEN = [30, 26, 23, 20, 17, 15, 13, 12, 11, 10, 9, 8, 7, 6, 5, 4, 3, 3];
+
 const mgr = {
   geld: x => `${x.toFixed(1).replace('.', ',')} Mio.`,
   verein: (st, id) => id === 'eigen' ? st.eigen : vereine[id] || EUROPA_TEAMS[id],
@@ -106,7 +109,9 @@ const mgr = {
     const ids = mgr.vereineIn(st);
     st.tabelle = Object.fromEntries(ids.map(v => [v, { sp: 0, pkt: 0, tore: 0, gegen: 0 }]));
     st.plan = mgr.spielplan(mische(ids));
-    st.europa = platz <= 4 ? europa.neu(st, 'CL') : platz <= 6 ? europa.neu(st, 'EL') : null;
+    const art = europa.artFuer(platz);
+    st.europa = art ? europa.neu(st, art) : null;
+    if (alt.saison) st.geld += LIGA_PRAEMIEN[platz - 1] + europa.startgeld(platz);
     mgr.beste(st); mgr.neuerMarkt(st);
     return st;
   },

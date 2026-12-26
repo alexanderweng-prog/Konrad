@@ -98,6 +98,8 @@ tr.wir td{background:var(--rot);color:#fff;font-weight:700;border-color:var(--ro
 .reihe.an{background:var(--gelb)}.reihe.drueber{background:var(--beton)}
 .zugbild{position:fixed;left:0;top:0;width:64px;z-index:30;pointer-events:none;border:3px solid var(--gelb);border-radius:8px;overflow:hidden}
 .reiter .anpfeifen{line-height:1.1;padding:5px 16px;text-align:left;background:var(--rot)}
+.anpfeifen small,.anpfeifen span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.anpfeifen{min-width:0}
+#dialogbox .statistik{margin-bottom:16px}.praemien{display:grid;grid-template-columns:repeat(3,1fr);gap:3px 18px;margin-bottom:14px;font-size:16px}.praemien span{display:flex;justify-content:space-between;border-bottom:1px solid #d8dce2}
 .kaertchen{display:inline-block;width:12px;height:17px;border-radius:2px;background:var(--gelb);outline:1px solid #0003;margin:0 5px 0 4px;vertical-align:-3px}.kaertchen.rot{background:var(--rot)}
 .reihe .s{white-space:nowrap}
 .rang{width:28px;text-align:right;color:var(--grau)}.reihe.wir{background:#ffe1e4}

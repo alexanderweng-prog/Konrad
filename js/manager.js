@@ -63,18 +63,29 @@ spiele.manager = {
           <div class="wahl" style="margin-top:14px"><button data-tun="muenzen" ${tausch ? '' : 'disabled'}>50 Münzen in 1 Mio. tauschen (du hast ${profil.muenzen})</button></div></div>
           <div><h3>Verkaufen</h3><p class="leise">Du bekommst 80 % vom Marktwert.</p>${st.kader.filter(id => !eigene[id]).sort((a, b) => mgr.staerke(st, b) - mgr.staerke(st, a)).map(id => zeile(id, `, ${mgr.geld(mgr.wert(st, id) * .8)}`, 'data-verkauf')).join('')}</div></div>`;
       },
-      tabelle: () => `<div class="zwei"><div><h3>Deine Saison</h3>${tabellenHtml(mgr.rangliste(st), true)}<div class="wahl" style="margin-top:16px"><button data-tun="vonvorn">Ganz neu anfangen</button></div></div><div><h3>${st.tag ? `Ergebnisse vom ${st.tag}. Spieltag` : 'Noch kein Spieltag gespielt'}</h3>${partien(st.ergebnisse)}</div></div>`,
+      tabelle: () => `<div class="zwei"><div><h3>Deine Saison</h3><p>${praemienText()}</p>${tabellenHtml(mgr.rangliste(st), true)}<div class="wahl" style="margin-top:16px"><button data-tun="praemien">Alle Prämien</button><button data-tun="vonvorn">Ganz neu anfangen</button></div></div><div><h3>${st.tag ? `Ergebnisse vom ${st.tag}. Spieltag` : 'Noch kein Spieltag gespielt'}</h3>${partien(st.ergebnisse)}</div></div>`,
       spieler: () => statistikSeite(st, statWas),
       europa() {
         const e = st.europa;
-        if (!e) return '<div class="schmal"><h3>Diese Saison ohne Europapokal</h3><p>Werde in der Liga Vierter oder besser, dann spielst du nächste Saison in der Champions League. Platz 5 und 6 reichen für die Europa League.</p></div>';
+        if (!e) return '<div class="schmal"><h3>Diese Saison ohne Europapokal</h3><p>Werde in der Liga Vierter oder besser, dann spielst du nächste Saison in der Champions League. Platz 5 und 6 reichen für die Europa League. Schon fürs Mitmachen gibt es Geld.</p><div class="wahl"><button data-tun="praemien">Alle Prämien</button></div></div>';
         const lage = e.sieger === st.verein ? 'Du hast den Pokal gewonnen!' : e.raus ? `Du bist ${e.raus} ausgeschieden.` : `Als Nächstes: ${EUROPA_RUNDEN[e.runde]}${europa.dran(st) ? '' : `, nach dem ${EUROPA_TAGE[e.runde]}. Spieltag`}.`;
         const gruppen = [...e.gruppen].sort((a, b) => (st.verein in b.tabelle) - (st.verein in a.tabelle));
         const ko = e.runde >= 6 && !e.sieger ? `<h3>${['Viertelfinale', 'Viertelfinale', 'Halbfinale', 'Halbfinale', 'Finale'][e.runde - 6]}</h3>${e.paare.map(p => `<div class="partie${[p.a, p.b].includes(st.verein) ? ' wir' : ''}"><span>${sicher(mgr.verein(st, p.a).name)}</span><b class="${e.runde % 2 ? '' : 'zeit'}">${e.runde % 2 ? `${p.ta}:${p.tb}` : 'gegen'}</b><span>${sicher(mgr.verein(st, p.b).name)}</span></div>`).join('')}` : '';
-        return `<div class="zwei"><div><h3>${EUROPA_NAME[e.art]}</h3><p>${lage}</p>${st.euroTitel ? `<p class="leise">Europapokal-Siege: ${st.euroTitel}</p>` : ''}${ko}${e.ergebnisse.length ? `<h3>Letzte Ergebnisse</h3>${partien(e.ergebnisse)}` : '<p class="leise">Die ersten zwei jeder Gruppe kommen ins Viertelfinale.</p>'}</div>
+        return `<div class="zwei"><div><h3>${EUROPA_NAME[e.art]}</h3><p>${lage}</p><div class="wahl"><button data-tun="praemien">Alle Prämien</button></div>${st.euroTitel ? `<p class="leise">Europapokal-Siege: ${st.euroTitel}</p>` : ''}${ko}${e.ergebnisse.length ? `<h3>Letzte Ergebnisse</h3>${partien(e.ergebnisse)}` : '<p class="leise">Die ersten zwei jeder Gruppe kommen ins Viertelfinale.</p>'}</div>
           <div>${gruppen.map(g => `<h3>Gruppe ${'ABCD'[e.gruppen.indexOf(g)]}</h3>${tabellenHtml(mgr.sortiere(st, g.tabelle), true)}`).join('')}</div></div>`;
       },
     };
+    function praemienText() {
+      const p = mgr.rangliste(st).find(z => z.wir).platz, start = europa.startgeld(p);
+      if (!st.tag) return `Der Meister bekommt am Saisonende ${LIGA_PRAEMIEN[0]} Mio. Je besser dein Platz, desto mehr Geld.`;
+      return `Mit Platz ${p} bekommst du am Saisonende <b>${LIGA_PRAEMIEN[p - 1]} Mio.</b>${start ? ` Dazu kommen ${start} Mio. für die ${EUROPA_NAME[europa.artFuer(p)]}.` : ''}${p > 1 ? ` Platz ${p - 1} bringt ${LIGA_PRAEMIEN[p - 2] + europa.startgeld(p - 1)} Mio.` : ''}`;
+    }
+    function praemienListe() {
+      const { CL, EL } = EUROPA_PRAEMIEN, zahl = x => String(x).replace('.', ',');
+      const zeilen = [['Dabei sein', 'start'], ['Sieg in der Gruppe', 'sieg'], ['Unentschieden in der Gruppe', 'remis'], ['Viertelfinale erreicht', 'viertel'], ['Halbfinale erreicht', 'halb'], ['Finale erreicht', 'finale'], ['Pokal gewonnen', 'titel']];
+      dialog(`<h2>Prämien in Mio.</h2><div class="praemien">${LIGA_PRAEMIEN.map((g, i) => `<span>${i + 1}. Platz <b>${g}</b></span>`).join('')}</div>
+        <table class="statistik"><tr><th>Europapokal</th><th>Champions League</th><th>Europa League</th></tr>${zeilen.map(([n, k]) => `<tr><td>${n}</td><td>${zahl(CL[k])}</td><td>${zahl(EL[k])}</td></tr>`).join('')}</table>`, [['Alles klar', null, true]]);
+    }
     const partien = liste => liste.map(([h, g, a, b]) => `<div class="partie${h === st.verein || g === st.verein ? ' wir' : ''}"><span>${sicher(mgr.verein(st, h).name)}</span><b>${a}:${b}</b><span>${sicher(mgr.verein(st, g).name)}</span></div>`).join('');
 
     function naechstesSpielText() {
@@ -192,6 +203,7 @@ spiele.manager = {
         abpfiff(melde, knopf) {
           const lage = !sp.europa ? ` Platz ${mgr.rangliste(st).find(x => x.wir).platz} in der Tabelle.` : '';
           melde(`${sp.wir > sp.die ? 'Sieg!' : sp.wir === sp.die ? 'Unentschieden.' : 'Niederlage.'} ${mgr.geld(sp.praemie)} für die Kasse und ${ausbau.einheiten(st)} Trainingseinheiten.${lage}`);
+          if (sp.bonus) melde(`Dazu kommen ${mgr.geld(sp.bonus)} Prämie aus der ${sp.europa}.`);
           if (sp.europa) {
             if (sp.gesamt) melde(`${sp.runde === 'Finale' ? '' : `Zusammen steht es ${sp.gesamt.join(':')}. `}${sp.elfer ? 'Es geht ins Elfmeterschießen … ' : ''}${sp.titel ? `Du gewinnst die ${sp.europa}!` : sp.weiter ? 'Du bist eine Runde weiter!' : 'Leider ausgeschieden.'}`);
             else if (sp.gruppeGeschafft) melde('Du stehst im Viertelfinale!');
@@ -213,9 +225,9 @@ spiele.manager = {
       sichern(); ticker(sp);
     }
     function abschluss() {
-      const p = mgr.rangliste(st).find(z => z.wir).platz, praemie = Math.max(3, 21 - p), [koenig] = statistik.beste(st, 'tore', 1);
+      const p = mgr.rangliste(st).find(z => z.wir).platz, praemie = LIGA_PRAEMIEN[p - 1], start = europa.startgeld(p), [koenig] = statistik.beste(st, 'tore', 1);
       const text = p === 1 ? 'Deutscher Meister! Die Schale gehört dir.' : p <= 4 ? 'Das reicht für die Champions League.' : p <= 6 ? 'Du spielst nächstes Jahr in der Europa League.' : p <= 15 ? 'Klasse gehalten.' : 'Das war knapp. Der Vorstand gibt dir noch eine Chance.';
-      dialog(`<h2>Platz ${p}</h2><p>${text}</p>${koenig ? `<p>Torschützenkönig ist <b>${sicher(S(koenig[0]).name)}</b> (${sicher(statistik.vereinVon(st, koenig[0]))}) mit ${koenig[1][1]} Toren.</p>` : ''}<p>Für die neue Saison bekommst du ${praemie} Mio.</p>`, [['Neue Saison', () => { if (p === 1) st.titel++; st.geld += praemie; st = mgr.neueSaison(st); seite = 'elf'; sichern(); male(); jahresbericht(); }, true]]);
+      dialog(`<h2>Platz ${p}</h2><p>${text}</p>${koenig ? `<p>Torschützenkönig ist <b>${sicher(S(koenig[0]).name)}</b> (${sicher(statistik.vereinVon(st, koenig[0]))}) mit ${koenig[1][1]} Toren.</p>` : ''}<p>Prämie für Platz ${p}: <b>${praemie} Mio.</b>${start ? `<br>Teilnahme an der ${EUROPA_NAME[europa.artFuer(p)]}: <b>${start} Mio.</b>` : ''}</p>`, [['Neue Saison', () => { if (p === 1) st.titel++; st = mgr.neueSaison(st); seite = 'elf'; sichern(); male(); jahresbericht(); }, true]]);
     }
     function jahresbericht() {
       const b = st.bericht, t = b && st.talente[b.talent];
@@ -265,6 +277,7 @@ spiele.manager = {
       else if (d.tun === 'beste') { mgr.beste(st); wahl = null; }
       else if (d.tun === 'trainer') { mgr.trainerHilft(st); ton.tor(); }
       else if (d.tun === 'vonvorn') return dialog('<h2>Ganz neu anfangen?</h2><p>Dein Spielstand mit diesem Verein ist dann weg. Deine eigenen Spieler bleiben.</p>', [['Neu anfangen', () => { seite = 'elf'; st.verein === 'eigen' ? gruenden() : beginne(mgr.neu(st.verein)); }, true], ['Abbrechen']]);
+      else if (d.tun === 'praemien') return praemienListe();
       else if (d.tun === 'muenzen') { profil.muenzen -= 50; st.geld += 1; profilSichern(); }
       else if (d.kauf) {
         const s = S(d.kauf), w = mgr.wert(st, s.id);

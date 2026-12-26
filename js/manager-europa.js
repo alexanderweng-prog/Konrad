@@ -11,8 +11,22 @@ for (const art in EUROPA_LISTEN) EUROPA_LISTEN[art] = EUROPA_LISTEN[art].split('
 const EUROPA_NAME = { CL: 'Champions League', EL: 'Europa League' };
 const EUROPA_TAGE = [2, 4, 6, 9, 11, 13, 21, 23, 26, 28, 33];   // so viele Ligaspiele müssen vor der Runde gespielt sein
 const EUROPA_RUNDEN = ['1. Gruppenspiel', '2. Gruppenspiel', '3. Gruppenspiel', '4. Gruppenspiel', '5. Gruppenspiel', '6. Gruppenspiel', 'Viertelfinale, Hinspiel', 'Viertelfinale, Rückspiel', 'Halbfinale, Hinspiel', 'Halbfinale, Rückspiel', 'Finale'];
+/** Prämien in Mio.: fürs Dabeisein, je Sieg und Unentschieden in der Gruppe, fürs Erreichen der Runden und für den Titel. */
+const EUROPA_PRAEMIEN = {
+  CL: { start: 10, sieg: 1, remis: .4, viertel: 5, halb: 6, finale: 8, titel: 15 },
+  EL: { start: 5, sieg: .5, remis: .2, viertel: 2.5, halb: 3, finale: 4, titel: 8 },
+};
 
 const europa = {
+  /** Wettbewerb, für den ein Platz in der Liga reicht. */
+  artFuer: platz => platz <= 4 ? 'CL' : platz <= 6 ? 'EL' : null,
+  startgeld: platz => (EUROPA_PRAEMIEN[europa.artFuer(platz)] || { start: 0 }).start,
+  /** Prämie für unser Spiel in Runde r. */
+  bonus(e, r, { wir, die, weiter }) {
+    const p = EUROPA_PRAEMIEN[e.art];
+    if (r < 6) return (wir > die ? p.sieg : wir === die ? p.remis : 0) + (r === 5 && !e.raus ? p.viertel : 0);
+    return weiter ? { 7: p.halb, 9: p.finale, 10: p.titel }[r] : 0;
+  },
   neu(st, art) {
     const teams = mische(EUROPA_LISTEN[art]).slice(0, 15).sort((a, b) => EUROPA_TEAMS[b].wert - EUROPA_TEAMS[a].wert);
     teams.splice(8, 0, st.verein);                                   // wir kommen aus dem dritten Lostopf
@@ -62,10 +76,10 @@ const europa = {
     }
     e.runde++;
     if (!unser) return null;
-    const bonus = unser.weiter ? (r === 10 ? 10 : 3) : r === 5 && !e.raus ? 3 : 0, sp = mgr.abrechnen(st, unser, 1.5);
+    const sp = mgr.abrechnen(st, unser, 1.5), bonus = europa.bonus(e, r, { ...sp, weiter: unser.weiter });
     st.geld += bonus;
     if (r === 10 && unser.weiter) st.euroTitel++;
-    return { ...sp, europa: EUROPA_NAME[e.art], runde: EUROPA_RUNDEN[r], ...unser, praemie: sp.praemie + bonus, titel: r === 10 && unser.weiter, raus: e.raus, gruppeGeschafft: r === 5 && !e.raus };
+    return { ...sp, europa: EUROPA_NAME[e.art], runde: EUROPA_RUNDEN[r], ...unser, bonus, titel: r === 10 && unser.weiter, raus: e.raus, gruppeGeschafft: r === 5 && !e.raus };
   },
   paaren(e, ids) { e.paare = []; for (let i = 0; i < ids.length; i += 2) e.paare.push({ a: ids[i], b: ids[i + 1], ta: 0, tb: 0, weiter: null }); },
   /** Sind wir raus, läuft der Wettbewerb ohne uns zu Ende, damit am Schluss ein Sieger feststeht. */

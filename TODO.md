@@ -23,6 +23,7 @@
 - [x] Quartett mit Kilometern und drei Stufen, Abwehrschlacht schwerer
 - [x] Liga-Manager: alle 18 Vereine wählbar, Stärke nach der Abschlusstabelle 2025/26
 - [x] Spielerstatistik im Liga-Manager: Tore, Vorlagen, Karten, zu null, Torschützenkönige
+- [x] Liga-Manager: Prämien nach Platzierung und für den Europapokal
 - [x] Fünf gegen Fünf zum Selbersteuern
 - [ ] Fünf gegen Fünf auf dem iPad testen: Daumensteuerung, Tempo, Schwierigkeit
 - [x] Vereinswappen (`bilder/wappen/`)
