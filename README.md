@@ -25,7 +25,7 @@ Den Port kannst du in `compose.yaml` ändern, falls 8097 belegt ist.
 | `ton/trost.m4a` oder `ton/trost.mp3` | Trostlied, spielt nach einer Niederlage beim nächsten Öffnen |
 | `bilder/spieler/<id>.jpg` | Spielerfoto, hochkant etwa 300 × 330 Pixel |
 
-Alle Datei-Namen stehen in `bilder/spieler/LISTE.csv`, z. B. `vfb-deniz-undav.jpg`. Fehlt ein Foto, zeigt die App einen Umriss im Vereinstrikot.
+Alle Datei-Namen stehen in `bilder/spieler/LISTE.csv`, z. B. `vfb-deniz-undav.jpg`. Fehlt ein Foto, zeichnet die App ein Trikot in den Vereinsfarben mit Rückennummer.
 
 ## Inhalte ändern
 

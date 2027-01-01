@@ -68,18 +68,31 @@ function staerkeVon(s) {
   return Math.round(65 + s.verein.vorjahr[1] * .1 + wuerfel + jung + (s.nr && s.nr < 12 ? 3 : 0));
 }
 
-// ---------- Stickerbild: Foto aus bilder/spieler/<id>.jpg, sonst neutraler Umriss ----------
+// ---------- Stickerbild: Foto aus bilder/spieler/<id>.jpg, sonst ein gezeichnetes Trikot ----------
 const HAUT = '#e9bd94';
-function kopf(s) {
-  const [a, b] = s.verein.farben, dunkel = /^#[0-3]/.test(a);
-  return `<svg viewBox="0 0 100 110" aria-hidden="true"><rect width="100" height="110" fill="${b === '#ffffff' ? '#cfd6de' : b}"/>
-<path d="M8 110c0-26 18-34 42-34s42 8 42 34z" fill="${a}" stroke="#1b1d24" stroke-width="2"/><rect x="41" y="60" width="18" height="22" rx="8" fill="#8b94a1"/>
-<ellipse cx="50" cy="42" rx="21" ry="26" fill="#8b94a1"/>
-<text x="50" y="103" text-anchor="middle" font-size="17" font-weight="800" fill="${dunkel || /^#(c|d|e3|ba)/.test(a) ? '#fff' : '#1b1d24'}">${s.nr || ''}</text></svg>`;
+/** Trikotmuster in der zweiten Vereinsfarbe auf dem Rumpf (x 23 bis 77, y 12 bis 110). */
+const TRIKOTMUSTER = {
+  glatt: () => '', quer: g => `<path d="M23 26h54v15H23zM23 56h54v15H23zM23 86h54v15H23z" fill="${g}"/>`, streifen: g => `<path d="M29 11h9v99h-9zM45.500 12h9v98h-9zM62 11h9v99h-9z" fill="${g}"/>`,
+  halb: g => `<path d="M50 14q7-1 12-6l15 6v96H50z" fill="${g}"/>`, schraeg: g => `<path d="M23 24v24l54 54V78z" fill="${g}"/>`, ring: g => `<path d="M23 42h54v36H23z" fill="${g}"/>`,
+};
+const TRIKOT = {   // bekannte Muster; alle anderen Vereine bekommen eines, das zu ihrem Namen immer gleich bleibt
+  stuttgart: 'ring', hsv: 'glatt', bayern: 'glatt', dortmund: 'glatt', gladbach: 'glatt', 'msv-duisburg': 'quer', 'vfb-stuttgart-ii': 'ring', 'hertha-bsc': 'streifen', barcelona: 'streifen', 'inter-mailand': 'streifen', 'ac-mailand': 'streifen',
+  juventus: 'streifen', 'atletico-madrid': 'streifen', 'real-madrid': 'glatt', liverpool: 'glatt', 'manchester-city': 'glatt', neapel: 'glatt', arsenal: 'glatt', sporting: 'quer', galatasaray: 'halb', paris: 'glatt',
+};
+const TORWARTFARBEN = ['#7ed321', '#ff9500', '#b06cf0', '#ffe14d', '#27c4c4'];
+/** Trikot von hinten mit großer Rückennummer; Torhüter tragen eine eigene Farbe. */
+function trikot(s) {
+  const los = [...s.verein.id].reduce((n, z) => n + z.charCodeAt(0), 0), muster = Object.values(TRIKOTMUSTER);
+  let [f, g] = s.verein.farben, bild = (TRIKOTMUSTER[TRIKOT[alsDatei(s.verein.name)]] || muster[los % muster.length])(g);
+  if (s.pos === 'T') { const frei = TORWARTFARBEN.filter(t => fern(t, f) > 110 && fern(t, g) > 110); f = frei[los % frei.length] || TORWARTFARBEN[0]; g = '#1b1d24'; bild = ''; }
+  const hell = istDunkel(f), rand = 'stroke="#1b1d24" stroke-width="2.500" stroke-linejoin="round"';
+  return `<svg viewBox="0 0 100 110" aria-hidden="true"><rect width="100" height="110" fill="#cfd6de"/><path d="M23 14L3 40l13 13 7-7zM77 14l20 26-13 13-7-7z" fill="${f}" ${rand}/><path d="M3 40l13 13 4-4L7 35zM97 40L84 53l-4-4 13-14z" fill="${g}"/>
+<path d="M23 14l15-6q12 9 24 0l15 6v98H23z" fill="${f}"/>${bild}<path d="M23 14l15-6q12 9 24 0l15 6v98H23z" fill="none" ${rand}/><path d="M38 8q12 9 24 0" fill="none" stroke="${g}" stroke-width="4"/>
+<text x="50" y="76" text-anchor="middle" font-size="44" font-weight="800" font-style="normal" fill="${hell ? '#fff' : '#1b1d24'}" stroke="${hell ? '#1b1d24' : '#fff'}" stroke-width="7" stroke-linejoin="round" paint-order="stroke">${s.nr || ''}</text></svg>`;
 }
 const keinFoto = new Set();
 const fotoPfad = id => `bilder/spieler/${id}.jpg`;
-/** Setzt nach dem Einfügen die Fotos über die gezeichneten Köpfe, sofern Dateien da sind. */
+/** Setzt nach dem Einfügen die Fotos über die gezeichneten Trikots, sofern Dateien da sind. */
 function fotosLaden(ziel) {
   if (location.protocol === 'blob:' || location.protocol === 'about:') return;
   ziel.querySelectorAll('[data-foto]').forEach(el => {
@@ -129,4 +142,4 @@ function lebenslauf(s) {
     liste('Titel', p.titel.map(([t, n]) => `${TITEL[t]}${n > 1 ? `, ${n}-mal` : ''}`)) +
     liste('Vereine in Deutschland', p.stationen.map(x => `${!x.bis ? `seit ${x.von}` : x.bis === x.von ? x.von : `${x.von} bis ${x.bis}`}: ${x.name}`));
 }
-const portrait = s => `<div class="foto" data-foto="${s.id}">${kopf(s)}</div>`;
+const portrait = s => `<div class="foto" data-foto="${s.id}">${trikot(s)}</div>`;

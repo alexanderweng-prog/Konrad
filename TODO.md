@@ -28,6 +28,7 @@
 - [x] Liga-Manager: 11 Ligen in 5 Ländern mit Auf- und Abstieg, alle Vereine spielbar
 - [x] Echte Kader für die 2. Bundesliga
 - [x] Echte Kader für die 3. Liga
+- [x] Spieler ohne Foto: gezeichnete Trikots mit Muster, Nummer und eigener Torwartfarbe
 - [x] Liga-Manager: Spieler aus elf ausländischen Vereinen kaufen, Angebote aus dem Ausland
 - [ ] Auslandskader nach dem Winter-Transferfenster (ab Februar 2027) auffrischen
 - [x] Liga-Manager: Prämien nach Platzierung und für den Europapokal

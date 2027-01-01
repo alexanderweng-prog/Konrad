@@ -32,7 +32,6 @@ spiele.fuenf = {
     // ---------- Spiel ----------
     /** Farben beider Teams; sind sie zu ähnlich, spielt der Gegner in seiner Zweitfarbe. */
     function trikots() {
-      const rgb = f => [1, 3, 5].map(i => parseInt(f.slice(i, i + 2), 16)), fern = (a, b) => Math.hypot(...rgb(a).map((x, i) => x - rgb(b)[i]));
       const [h, g] = [vereine[wahl.heim].farben, vereine[wahl.gast].farben], heim = { trikot: h[0], ring: h[1], hose: h[0] };
       const f = [g[0], g[1], '#1b1d24', '#ffffff', '#ffd21f'].find(x => fern(x, h[0]) > 150), z = f === g[0] ? g[1] : g[0];
       return [heim, { trikot: f, ring: fern(z, f) > 60 ? z : istDunkel(f) ? '#ffffff' : '#1b1d24', hose: f }];

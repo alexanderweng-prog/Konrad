@@ -51,7 +51,10 @@ const MUSTER = {
   punkte: c => [[-11, -68], [0, -68], [11, -68], [-6, -58], [6, -58], [-11, -48], [0, -48], [11, -48]].forEach(([x, y]) => { c.beginPath(); c.arc(x, y, 3, 0, 7); c.fill(); }),
   glatt: () => { },
 };
-const istDunkel = farbe => { const [r, g, b] = [1, 3, 5].map(i => parseInt(farbe.slice(i, i + 2), 16)); return r * .3 + g * .59 + b * .11 < 140; };
+const rgb = f => [1, 3, 5].map(i => parseInt(f.slice(i, i + 2), 16));
+const istDunkel = farbe => { const [r, g, b] = rgb(farbe); return r * .3 + g * .59 + b * .11 < 140; };
+/** Abstand zweier Farben, 0 bis 441. */
+const fern = (a, b) => Math.hypot(...rgb(a).map((x, i) => x - rgb(b)[i]));
 
 /** Spielfigur. (x,y) = Füsse, h = Höhe, o = Farben + { arme:'hoch'|'seite', dreh, handschuh, hinten, schritt, muster, nr, name } */
 function figur(c, x, y, h, o = VFB) {
