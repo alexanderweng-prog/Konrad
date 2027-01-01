@@ -8,16 +8,18 @@ const EUROPA_LISTEN = {
 };
 for (const art in EUROPA_LISTEN) EUROPA_LISTEN[art] = EUROPA_LISTEN[art].split('|').map((t, i) => { const [, name, wert] = t.match(/^(.+) (\d+)$/); EUROPA_TEAMS[art + i] = { id: art + i, name, wert: wert - 2 }; return art + i; });
 
-/** Kader ausländischer Vereine (daten/ausland.js). Diese Spieler gibt es nur im Liga-Manager, nicht im Album oder Quartett. */
+/** Liest einen Kader nur für den Liga-Manager (Format siehe daten/ausland.js). Diese Spieler fehlen im Album und im Quartett. */
+const kaderLesen = (team, v) => ['T', 'A', 'M', 'S'].flatMap(pos => v[pos].split('|').map(zeile => {
+  const [, nr, name, datum, staerke] = zeile.match(/^(\d+) (.+) (\d{6}) (\d+)$/), jahr = +datum.slice(4);
+  const s = { id: `${team.id}-${alsDatei(name)}`, nr: +nr, name, pos, geb: new Date((jahr > 26 ? 1900 : 2000) + jahr, datum.slice(2, 4) - 1, +datum.slice(0, 2)), verein: team, staerke: +staerke, ausland: true };
+  return spieler[s.id] = s;
+}));
+/** Kader ausländischer Vereine, siehe daten/ausland.js */
 function ausland(proVerein) {
   for (const [name, v] of Object.entries(proVerein)) {
     const team = Object.values(EUROPA_TEAMS).find(t => t.name === name);
     team.farben = v.farben;
-    team.spieler = ['T', 'A', 'M', 'S'].flatMap(pos => v[pos].split('|').map(zeile => {
-      const [, nr, wer, datum, staerke] = zeile.match(/^(\d+) (.+) (\d{6}) (\d+)$/), jahr = +datum.slice(4);
-      const s = { id: `${team.id}-${alsDatei(wer)}`, nr: +nr, name: wer, pos, geb: new Date((jahr > 26 ? 1900 : 2000) + jahr, datum.slice(2, 4) - 1, +datum.slice(0, 2)), verein: team, staerke: +staerke, ausland: true };
-      return spieler[s.id] = s;
-    }));
+    team.spieler = kaderLesen(team, v);
   }
 }
 

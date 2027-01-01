@@ -26,7 +26,8 @@
 - [x] Liga-Manager: Spielersuche, Transferliste oder Abwerben, Verhandeln mit zwei Geboten, Transferbericht
 - [x] Liga-Manager: Zufriedenheit, Verletzungen, Vorschau vor dem Spiel, Kalender
 - [x] Liga-Manager: 11 Ligen in 5 Ländern mit Auf- und Abstieg, alle Vereine spielbar
-- [ ] Echte Kader für die 2. Bundesliga (bisher erfundene Spieler)
+- [x] Echte Kader für die 2. Bundesliga
+- [ ] Echte Kader für die 3. Liga (bisher erfundene Spieler)
 - [x] Liga-Manager: Spieler aus elf ausländischen Vereinen kaufen, Angebote aus dem Ausland
 - [ ] Auslandskader nach dem Winter-Transferfenster (ab Februar 2027) auffrischen
 - [x] Liga-Manager: Prämien nach Platzierung und für den Europapokal

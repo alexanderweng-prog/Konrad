@@ -84,7 +84,7 @@ function fotosLaden(ziel) {
   if (location.protocol === 'blob:' || location.protocol === 'about:') return;
   ziel.querySelectorAll('[data-foto]').forEach(el => {
     const id = el.dataset.foto;
-    if (keinFoto.has(id)) return;
+    if (keinFoto.has(id) || (spieler[id] && spieler[id].ausland)) return;   // Fotos gibt es nur für die Bundesliga
     const bild = new Image();
     bild.onload = () => el.replaceChildren(bild);
     bild.onerror = () => keinFoto.add(id);

@@ -101,8 +101,14 @@ const mgr = {
       ligawelt.weiter(st); mgr.neuerMarkt(st);
     }
     st.kader = st.kader.filter(id => mgr.gibtEs(st, id));
+    // Verein mit früher erfundenen Spielern: durch den echten Kader ersetzen
+    const erfunden = id => spieler[id] && spieler[id].ersetzt;
+    if (st.kader.some(id => erfunden(id) && spieler[id].verein.id === st.verein)) {
+      st.kader = [...new Set([...st.kader.filter(id => !erfunden(id) || spieler[id].verein.id !== st.verein), ...vereine[st.verein].spieler.map(s => s.id)])];
+      st.angebot = null;
+    }
     mgr.eigeneDazu(st);
-    st.markt = st.markt.filter(id => mgr.gibtEs(st, id));
+    st.markt = st.markt.filter(id => mgr.gibtEs(st, id) && !erfunden(id));
     if (st.kader.length < vorher || st.elf.some(id => !st.kader.includes(id))) mgr.beste(st);
     return st;
   },

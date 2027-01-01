@@ -36,6 +36,10 @@ function welt(ligaDaten) {
     };
   }
   for (const t of Object.values(EUROPA_TEAMS)) { vereine[t.id] = t; t.farben ||= zweiFarben(EUROPA_FARBEN[t.name]); }
+  for (const [id, k] of Object.entries(KADER_BL2)) {
+    for (const s of erfinde(vereine[id])) s.ersetzt = true;           // die früher erfundenen gibt es nur noch für alte Spielstände
+    vereine[id].spieler = kaderLesen(vereine[id], k);
+  }
   for (const v of Object.values(vereine)) if (!v.spieler) v.spieler = erfinde(v);
 }
 /** Ein Kader aus erfundenen Spielern, für denselben Verein immer gleich. */

@@ -88,7 +88,7 @@ const transfer = {
   /** Transferliste auffrischen: Ein Teil bleibt stehen, dazu kommen Spieler, die zu uns passen, und ein paar Stars. */
   neueListe(st) {
     const wir = mgr.teamwert(st, st.verein).reduce((a, b) => a + b) / 2, drin = new Set(st.kader);
-    const frei = mische(Object.values(spieler)).slice(0, 1500).filter(s => !drin.has(s.id) && !ausbau.zuAlt(st, s.id) && !st.sperre[s.id]);
+    const frei = mische(Object.values(spieler)).slice(0, 1500).filter(s => !s.ersetzt && !drin.has(s.id) && !ausbau.zuAlt(st, s.id) && !st.sperre[s.id]);
     const gut = frei.filter(s => transfer.preis(st, s) <= st.geld).sort((a, b) => b.staerke - a.staerke).slice(0, 40), passt = frei.filter(s => Math.abs(s.staerke - wir) < 6), stars = frei.filter(s => s.staerke > wir + 6);
     const bleibt = st.markt.filter(id => spieler[id] && !drin.has(id) && !ausbau.zuAlt(st, id) && Math.random() < .6).slice(0, 7);
     st.markt = [...new Set([...bleibt, ...[...mische(gut).slice(0, 4), ...mische(passt).slice(0, 6), ...mische(stars).slice(0, 3)].map(s => s.id)])].slice(0, 14);
@@ -113,6 +113,6 @@ const transfer = {
   suche(st, { text = '', pos = '', liga = '', liste = false }, n = 30) {
     const kurz = t => alsDatei(t), worte = kurz(text.trim()), ids = liga && new Set(st.welt[liga].ids);
     return Object.values(spieler).filter(s => (!pos || mgr.heimat(s) === pos) && (!worte || kurz(s.name).includes(worte) || kurz(mgr.verein(st, transfer.vereinVon(st, s.id)).name).includes(worte)))
-      .filter(s => !st.kader.includes(s.id) && !ausbau.zuAlt(st, s.id) && (!liste || st.markt.includes(s.id)) && (!ids || ids.has(transfer.vereinVon(st, s.id)))).sort((a, b) => b.staerke - a.staerke).slice(0, n);
+      .filter(s => !s.ersetzt && !st.kader.includes(s.id) && !ausbau.zuAlt(st, s.id) && (!liste || st.markt.includes(s.id)) && (!ids || ids.has(transfer.vereinVon(st, s.id)))).sort((a, b) => b.staerke - a.staerke).slice(0, n);
   },
 };
