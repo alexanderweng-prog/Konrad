@@ -1,5 +1,5 @@
 'use strict';
-// Liga-Manager: die Ligawelt. Untere und ausländische Ligen mit erfundenen Spielern, ihre Tabellen, Auf- und Abstieg.
+// Liga-Manager: die Ligawelt. Untere und ausländische Ligen, wo nötig mit erfundenen Spielern, ihre Tabellen, Auf- und Abstieg.
 // st.welt: Liga -> { ids: Vereine, runde: gespielte Spieltage, z: Verein -> [Spiele, Tore, Gegentore, Punkte] }; unsere eigene Liga steht in st.tabelle.
 
 const LIGEN = {};                                   // Kürzel -> { id, name, land, stufe, vereine: Kürzel }
@@ -36,7 +36,7 @@ function welt(ligaDaten) {
     };
   }
   for (const t of Object.values(EUROPA_TEAMS)) { vereine[t.id] = t; t.farben ||= zweiFarben(EUROPA_FARBEN[t.name]); }
-  for (const [id, k] of Object.entries(KADER_BL2)) {
+  for (const [id, k] of Object.entries({ ...KADER_BL2, ...KADER_BL3 })) {
     for (const s of erfinde(vereine[id])) s.ersetzt = true;           // die früher erfundenen gibt es nur noch für alte Spielstände
     vereine[id].spieler = kaderLesen(vereine[id], k);
   }

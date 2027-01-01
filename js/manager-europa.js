@@ -12,6 +12,7 @@ for (const art in EUROPA_LISTEN) EUROPA_LISTEN[art] = EUROPA_LISTEN[art].split('
 const kaderLesen = (team, v) => ['T', 'A', 'M', 'S'].flatMap(pos => v[pos].split('|').map(zeile => {
   const [, nr, name, datum, staerke] = zeile.match(/^(\d+) (.+) (\d{6}) (\d+)$/), jahr = +datum.slice(4);
   const s = { id: `${team.id}-${alsDatei(name)}`, nr: +nr, name, pos, geb: new Date((jahr > 26 ? 1900 : 2000) + jahr, datum.slice(2, 4) - 1, +datum.slice(0, 2)), verein: team, staerke: +staerke, ausland: true };
+  if (spieler[s.id]) s.id += '-' + datum;                           // zwei mit gleichem Namen in einem Verein
   return spieler[s.id] = s;
 }));
 /** Kader ausländischer Vereine, siehe daten/ausland.js */
