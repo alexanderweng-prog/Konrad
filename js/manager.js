@@ -6,24 +6,24 @@ const standKey = verein => verein === 'vfb' ? 'manager' : `manager-${verein}`;
 const standLesen = verein => speicher.lies(standKey(verein), null);
 /** Alle Bundesligisten: der VfB zuerst, dann nach der Tabelle 2025/26. */
 const zurWahl = () => [...ligen[0].vereine].sort((a, b) => (b.id === 'vfb') - (a.id === 'vfb') || a.vorjahr[0] - b.vorjahr[0]);
-const sterne = v => 1 + [30, 40, 55, 70].filter(p => v.vorjahr[1] >= p).length;
+const sterne = v => 1 + [58, 64.5, 67.2, 72.5].filter(w => v.wert >= w).length;
 const logoPfad = id => `bilder/wappen/${id}.png`;
 /** Vereinswappen; fehlt das Bild oder ist es ein eigener Verein, kommt das gezeichnete Schild. */
-const logo = v => vereine[v.id] ? `<img src="${logoPfad(v.id)}" alt="" onerror="this.outerHTML=wappen(vereine['${v.id}'])">` : wappen(v);
+const logo = v => LIGEN.bl1.vereine.includes(v.id) ? `<img src="${logoPfad(v.id)}" alt="" onerror="this.outerHTML=wappen(vereine['${v.id}'])">` : wappen(v);
 const PLATZTEXT = { T: 'im Tor', A: 'in der Abwehr', M: 'im Mittelfeld', S: 'im Sturm' };
 
 spiele.manager = {
   titel: 'Liga-Manager', von: 'spielen',
   kurz: () => { const st = standLesen(speicher.lies('manager-zuletzt', 'vfb')); return st ? `Platz ${mgr.rangliste(st).find(z => z.wir).platz}` : ''; },
   start(buehne) {
-    let st, seite = 'elf', statWas = 'tore', wahl = null, stopp = null, zug = null, gezogen = false;   // wahl = angetippter Spieler (id)
+    let st, seite = 'elf', statWas = 'tore', markt = 'liste', suche = {}, liga = null, wahl = null, stopp = null, zug = null, gezogen = false;   // wahl = angetippter Spieler (id)
     const sichern = () => speicher.schreib(standKey(st.verein), st);
     const S = id => mgr.spieler(st, id), plaetze = () => FORMATIONEN[st.formation].split(' '), wir = () => mgr.verein(st, st.verein).name;
     const rand = { T: [50, 91], A: 73, M: 45, S: 16 };
 
     // ---------- Anzeige ----------
     const balken = id => { const f = Math.round(mgr.fit(st, id)); return `<span class="balken" title="Fitness"><i class="${f < 65 ? 'm' : ''}" style="width:${f}%"></i></span>`; };
-    const zeile = (id, extra, attr, zahl = mgr.staerke(st, id)) => { const s = S(id); return `<button class="reihe${id === wahl ? ' an' : ''}" ${attr}="${id}"><span class="minifoto">${managerBild(s)}</span><span class="n">${sicher(s.name)}<small>${POSITION[s.pos]}, ${ausbau.alter(st, id)} Jahre${extra}</small></span>${balken(id)}<span class="s">${zahl}</span></button>`; };
+    const zeile = (id, extra, attr, zahl = mgr.staerke(st, id)) => { const s = S(id); return `<button class="reihe${id === wahl ? ' an' : ''}" ${attr}="${id}"><span class="minifoto">${managerBild(s)}</span><span class="n">${sicher(s.name)}<small>${mgr.verletzt(st, id) ? `<b class="verletzt">Verletzt, fehlt ${spieleText(mgr.verletzt(st, id))}</b>` : `${POSITION[s.pos]}, ${ausbau.alter(st, id)} Jahre${extra}`}</small></span>${launeBild(mgr.laune(st, id))}${balken(id)}<span class="s">${zahl}</span></button>`; };
 
     const seiten = {
       elf() {
@@ -58,13 +58,17 @@ spiele.manager = {
         }).join('')}</div>`;
       },
       markt() {
-        const tausch = Math.floor(profil.muenzen / 50), a = st.angebot && st.kader.includes(st.angebot.id) && st.angebot;
-        const angebote = ausland => st.markt.filter(id => !!spieler[id].ausland === ausland).map(id => zeile(id, `, ${spieler[id].verein.name}, <b>${mgr.geld(mgr.wert(st, id))}</b>`, 'data-kauf')).join('');
-        return `<div class="zwei"><div><h3>Kaufen</h3><p class="leise">Du hast ${mgr.geld(st.geld)} Nach jedem Spieltag gibt es neue Angebote.</p>${angebote(false)}<h3>Aus dem Ausland</h3>${angebote(true)}
-          <div class="wahl" style="margin-top:14px"><button data-tun="muenzen" ${tausch ? '' : 'disabled'}>50 Münzen in 1 Mio. tauschen (du hast ${profil.muenzen})</button></div></div>
-          <div>${a ? `<h3>Angebot aus dem Ausland</h3><p>${EUROPA_TEAMS[a.verein].name} will ${sicher(S(a.id).name)} kaufen und zahlt <b>${mgr.geld(a.geld)}</b> Das Angebot gilt bis zum nächsten Spiel.</p>${zeile(a.id, `, <b>${mgr.geld(a.geld)}</b>`, 'data-angebot')}` : ''}<h3>Verkaufen</h3><p class="leise">Du bekommst 80 % vom Marktwert.</p>${st.kader.filter(id => !eigene[id]).sort((a, b) => mgr.staerke(st, b) - mgr.staerke(st, a)).map(id => zeile(id, `, ${mgr.geld(mgr.wert(st, id) * .8)}`, 'data-verkauf')).join('')}</div></div>`;
+        const teile = { liste: 'Transferliste', suche: 'Suchen', verkauf: 'Verkaufen', bericht: 'Transferbericht' };
+        return `<div class="wahl">${Object.entries(teile).map(([k, n]) => `<button data-markt="${k}" class="${k === markt ? 'an' : ''}">${n}${k === 'verkauf' && angebotDa() ? ' (Angebot)' : ''}</button>`).join('')}</div>${marktteile[markt]()}`;
       },
-      tabelle: () => `<div class="zwei"><div><h3>Deine Saison</h3><p>${praemienText()}</p>${tabellenHtml(mgr.rangliste(st), true)}<div class="wahl" style="margin-top:16px"><button data-tun="praemien">Alle Prämien</button><button data-tun="vonvorn">Ganz neu anfangen</button></div></div><div><h3>${st.tag ? `Ergebnisse vom ${st.tag}. Spieltag` : 'Noch kein Spieltag gespielt'}</h3>${partien(st.ergebnisse)}</div></div>`,
+      tabelle() {
+        const l = liga || st.liga, eigene = l === st.liga;
+        return `<div class="zwei"><div>${ansicht.ligaWahl(l, 'data-ligawahl aria-label="Liga"')}${eigene ? `<p>${praemienText()}</p>` : ''}${ansicht.tabelle(st, l)}</div>
+          <div>${eigene ? `<h3>${st.tag ? `Ergebnisse vom ${st.tag}. Spieltag` : 'Noch kein Spieltag gespielt'}</h3>${partien(st.ergebnisse)}` : `<h3>${LIGEN[l].name}</h3><p>Die anderen Ligen spielen gleichzeitig mit dir. Am Saisonende gibt es auch dort Aufsteiger und Absteiger.</p>`}
+          <div class="wahl" style="margin-top:16px"><button data-tun="praemien">Alle Prämien</button><button data-tun="vonvorn">Ganz neu anfangen</button></div></div></div>`;
+      },
+      kalender: () => ansicht.kalender(st),
+      vorschau() { const n = ansicht.naechstes(st); return `<div class="knoepfe vsknoepfe"><button class="k rot" data-tun="los">Anpfiff</button><button class="k" data-seite="elf">Zurück zur Aufstellung</button></div>${ansicht.warnung(st)}${ansicht.vorschau(st, n)}`; },
       spieler: () => statistikSeite(st, statWas),
       europa() {
         const e = st.europa;
@@ -76,15 +80,33 @@ spiele.manager = {
           <div>${gruppen.map(g => `<h3>Gruppe ${'ABCD'[e.gruppen.indexOf(g)]}</h3>${tabellenHtml(mgr.sortiere(st, g.tabelle), true)}`).join('')}</div></div>`;
       },
     };
+    const angebotDa = () => st.angebot && st.kader.includes(st.angebot.id) && st.angebot;
+    const marktteile = {
+      liste() {
+        const tausch = Math.floor(profil.muenzen / 50);
+        return `<p>Diese Spieler will ihr Verein abgeben. Du hast ${mgr.geld(st.geld)}</p><div class="zweispaltig">${[...st.markt].sort((a, b) => spieler[b].staerke - spieler[a].staerke).map(id => ansicht.zeile(st, id)).join('')}</div>
+          <div class="wahl" style="margin-top:14px"><button data-tun="muenzen" ${tausch ? '' : 'disabled'}>50 Münzen in 1 Mio. tauschen (du hast ${profil.muenzen})</button></div>`;
+      },
+      suche: () => `<p>Such jeden Spieler aus allen Ligen. Steht er nicht auf der Transferliste, musst du ihn abwerben. Das ist teurer.</p>
+        <div class="suche"><input data-suche="text" value="${sicher(suche.text || '')}" placeholder="Name oder Verein" aria-label="Name oder Verein" autocomplete="off" spellcheck="false">${ansicht.ligaWahl(suche.liga, 'data-suche="liga" aria-label="Liga"', 'Alle Ligen')}
+        <select data-suche="pos" aria-label="Position"><option value="">Alle Positionen</option>${['T', 'A', 'M', 'S'].map(p => `<option value="${p}" ${suche.pos === p ? 'selected' : ''}>${POSITION[p]}</option>`).join('')}</select></div>
+        <div class="zweispaltig" id="treffer">${ansicht.treffer(st, suche)}</div>`,
+      verkauf() {
+        const a = angebotDa();
+        return `${a ? `<div class="angebot"><h3>Angebot</h3><p>${sicher(mgr.verein(st, a.verein).name)} will ${sicher(S(a.id).name)} kaufen und zahlt <b>${mgr.geld(a.geld)}</b> Das Angebot gilt bis zum nächsten Spiel.</p><div class="wahl"><button data-angebot="${a.id}">Annehmen</button><button data-tun="mehr" ${a.mehr ? 'disabled' : ''}>Mehr verlangen</button><button data-tun="ablehnen">Ablehnen</button></div></div>` : ''}
+          <p>Du bekommst 80 % vom Marktwert. Bei einem Angebot bekommst du mehr.</p><div class="zweispaltig">${st.kader.filter(id => !eigene[id]).sort((a, b) => mgr.staerke(st, b) - mgr.staerke(st, a)).map(id => zeile(id, `, ${mgr.geld(mgr.wert(st, id) * .8)}`, 'data-verkauf')).join('')}</div>`;
+      },
+      bericht: () => ansicht.bericht(st),
+    };
     function praemienText() {
-      const p = mgr.rangliste(st).find(z => z.wir).platz, start = europa.startgeld(p);
-      if (!st.tag) return `Der Meister bekommt am Saisonende ${LIGA_PRAEMIEN[0]} Mio. Je besser dein Platz, desto mehr Geld.`;
-      return `Mit Platz ${p} bekommst du am Saisonende <b>${LIGA_PRAEMIEN[p - 1]} Mio.</b>${start ? ` Dazu kommen ${start} Mio. für die ${EUROPA_NAME[europa.artFuer(p)]}.` : ''}${p > 1 ? ` Platz ${p - 1} bringt ${LIGA_PRAEMIEN[p - 2] + europa.startgeld(p - 1)} Mio.` : ''}`;
+      const reihe = mgr.rangliste(st), p = reihe.find(z => z.wir).platz, mio = x => mgr.geld(x).replace(',0', ''), start = q => { const art = mgr.europaArt(st, q); return art ? EUROPA_PRAEMIEN[art].start : 0; };
+      if (!st.tag) return `Der Meister bekommt am Saisonende ${mio(mgr.praemie(st, 1))} Je besser dein Platz, desto mehr Geld.`;
+      return `Mit Platz ${p} bekommst du am Saisonende <b>${mio(mgr.praemie(st, p))}</b>${start(p) ? ` Dazu kommen ${start(p)} Mio. für die ${EUROPA_NAME[mgr.europaArt(st, p)]}.` : ''}${p > 1 ? ` Platz ${p - 1} bringt ${mio(mgr.praemie(st, p - 1) + start(p - 1))}` : ''}`;
     }
     function praemienListe() {
       const { CL, EL } = EUROPA_PRAEMIEN, zahl = x => String(x).replace('.', ',');
       const zeilen = [['Dabei sein', 'start'], ['Sieg in der Gruppe', 'sieg'], ['Unentschieden in der Gruppe', 'remis'], ['Viertelfinale erreicht', 'viertel'], ['Halbfinale erreicht', 'halb'], ['Finale erreicht', 'finale'], ['Pokal gewonnen', 'titel']];
-      dialog(`<h2>Prämien in Mio.</h2><div class="praemien">${LIGA_PRAEMIEN.map((g, i) => `<span>${i + 1}. Platz <b>${g}</b></span>`).join('')}</div>
+      dialog(`<h2>Prämien in Mio.</h2><div class="praemien">${Object.keys(st.tabelle).map((_, i) => `<span>${i + 1}. Platz <b>${zahl(mgr.praemie(st, i + 1))}</b></span>`).join('')}</div>
         <table class="statistik"><tr><th>Europapokal</th><th>Champions League</th><th>Europa League</th></tr>${zeilen.map(([n, k]) => `<tr><td>${n}</td><td>${zahl(CL[k])}</td><td>${zahl(EL[k])}</td></tr>`).join('')}</table>`, [['Alles klar', null, true]]);
     }
     const partien = liste => liste.map(([h, g, a, b]) => `<div class="partie${h === st.verein || g === st.verein ? ' wir' : ''}"><span>${sicher(mgr.verein(st, h).name)}</span><b>${a}:${b}</b><span>${sicher(mgr.verein(st, g).name)}</span></div>`).join('');
@@ -98,7 +120,7 @@ spiele.manager = {
     function male() {
       const rollen = sel => { const el = buehne.querySelector(sel); return el ? el.scrollTop : 0; }, oben = [rollen('.mgin'), rollen('.bank')];
       $('info').textContent = `Saison ${st.saison}, Kasse ${mgr.geld(st.geld)}`;
-      buehne.innerHTML = `<div class="mg"><div class="reiter">${[['elf', 'Aufstellung'], ['kader', 'Training'], ['markt', 'Transfers'], ['gelaende', 'Verein'], ['tabelle', 'Tabelle'], ['spieler', 'Spieler'], ['europa', 'Europa']].map(([k, n]) => `<button data-seite="${k}" class="${k === seite ? 'an' : ''}">${n}</button>`).join('')}
+      buehne.innerHTML = `<div class="mg"><div class="reiter">${[['elf', 'Aufstellung'], ['kader', 'Training'], ['markt', 'Transfers'], ['gelaende', 'Verein'], ['tabelle', 'Tabelle'], ['spieler', 'Spieler'], ['europa', 'Europa'], ['kalender', 'Kalender']].map(([k, n]) => `<button data-seite="${k}" class="${k === seite ? 'an' : ''}">${n}</button>`).join('')}
         <button class="k anpfeifen" data-tun="anpfiff"><b>Anpfiff</b><small>${naechstesSpielText()}</small></button></div><div class="mgin">${seiten[seite]()}</div></div>`;
       buehne.querySelector('.mgin').scrollTop = oben[0];
       if (buehne.querySelector('.bank')) { buehne.querySelector('.bank').scrollTop = oben[1]; zeigeMoeglich(st.elf.includes(wahl) ? null : wahl); }
@@ -117,8 +139,9 @@ spiele.manager = {
     // ---------- Aufstellen ----------
     /** Setzt a an die Stelle von b: zwei auf dem Feld tauschen den Platz, sonst kommt einer rein und einer raus. */
     function tausche(a, b) {
-      const i = st.elf.indexOf(a), j = st.elf.indexOf(b);
+      const i = st.elf.indexOf(a), j = st.elf.indexOf(b), krank = [a, b].find(id => !st.elf.includes(id) && mgr.verletzt(st, id));
       if (a === b || (i < 0 && j < 0)) return false;
+      if (krank) { dialog(`<h2>${sicher(S(krank).name)} ist verletzt</h2><p>Er fehlt noch ${spieleText(mgr.verletzt(st, krank))}.</p>`, [['Verstanden', null, true]]); return false; }
       if (i >= 0) st.elf[i] = b;
       if (j >= 0) st.elf[j] = a;
       ton.klick();
@@ -167,15 +190,15 @@ spiele.manager = {
     // ---------- Training ----------
     function spielerDialog(id) {
       const s = S(id), w = mgr.werte(st, id), platz = mgr.heimat(s), plus = st.plus[id] || {}, z = statistik.gesamt(st, id);
-      dialog(`<div class="steckbrief"><div>${managerBild(s)}</div><div><h2>${sicher(s.name)}</h2><p>${POSITION[s.pos]}, ${ausbau.alter(st, id)} Jahre, ${ausbau.entwicklung(ausbau.alter(st, id))}</p><p>Marktwert ${mgr.geld(mgr.wert(st, id))} Stärke <b>${mgr.staerke(st, id)}</b></p>${z[0] ? `<p>Diese Saison: ${z[0]} ${z[0] === 1 ? 'Spiel' : 'Spiele'}, ${z[1]} ${z[1] === 1 ? 'Tor' : 'Tore'}, ${z[2]} ${z[2] === 1 ? 'Vorlage' : 'Vorlagen'}</p>` : ''}<p>Fitness ${Math.round(mgr.fit(st, id))} von 100${(st.serie[id] || 0) > 2 ? `, ${st.serie[id]} Spiele in Folge` : ''}</p><p class="leise">${['T', 'A', 'M', 'S'].map(p => `${POSITION[p]} ${Math.round(mgr.staerkeAuf(st, id, p))}`).join(', ')}</p></div></div>
+      dialog(`<div class="steckbrief"><div>${managerBild(s)}</div><div><h2>${sicher(s.name)}</h2><p>${POSITION[s.pos]}, ${ausbau.alter(st, id)} Jahre, ${ausbau.entwicklung(ausbau.alter(st, id))}</p><p>Marktwert ${mgr.geld(mgr.wert(st, id))} Stärke <b>${mgr.staerke(st, id)}</b></p>${z[0] ? `<p>Diese Saison: ${z[0]} ${z[0] === 1 ? 'Spiel' : 'Spiele'}, ${z[1]} ${z[1] === 1 ? 'Tor' : 'Tore'}, ${z[2]} ${z[2] === 1 ? 'Vorlage' : 'Vorlagen'}</p>` : ''}<p>Fitness ${Math.round(mgr.fit(st, id))} von 100${(st.serie[id] || 0) > 2 ? `, ${st.serie[id]} Spiele in Folge` : ''}${mgr.fit(st, id) < 60 ? ', <b class="verletzt">Verletzungsgefahr</b>' : ''}</p><p>${launeBild(mgr.laune(st, id))} ${mgr.verletzt(st, id) ? `<b class="verletzt">Verletzt, fehlt ${spieleText(mgr.verletzt(st, id))}</b>` : `Er ist ${LAUNETEXT(mgr.laune(st, id))}`.replace('ist will', 'will')}</p><p class="leise">${['T', 'A', 'M', 'S'].map(p => `${POSITION[p]} ${Math.round(mgr.staerkeAuf(st, id, p))}`).join(', ')}</p></div></div>
         <p>Noch <b>${st.einheiten}</b> Trainingseinheiten. Fett ist, was auf seiner Position zählt.</p>
         ${Object.keys(WERTE).filter(k => platz === 'T' ? !['schuss', 'dribbling'].includes(k) : k !== 'halten').map(k => `<div class="regler"><span class="${GEWICHT[platz][k] ? 'fett' : ''}">${WERTE[k]}</span><span class="balken"><i style="width:${w[k]}%"></i></span><b>${w[k]}${plus[k] ? `<small class="${plus[k] < 0 ? 'minus' : ''}">${plus[k] > 0 ? '+' : '−'}${Math.abs(plus[k])}</small>` : ''}</b><button class="k" data-lerne="${k}" ${mgr.kannTrainieren(st, id, k) ? '' : 'disabled'} aria-label="${WERTE[k]} trainieren">+</button></div>`).join('')}
-        <div class="wahl" style="margin-top:12px"><button data-lerne="pause" ${st.einheiten && mgr.fit(st, id) < 100 ? '' : 'disabled'}>Erholen: +25 Fitness für 1 Einheit</button></div>`, [['Fertig', male, true]]);
+        <div class="wahl" style="margin-top:12px"><button data-lerne="pause" ${st.einheiten && mgr.fit(st, id) < 100 ? '' : 'disabled'}>Erholen: +25 Fitness für 1 Einheit</button><button data-lerne="rede" ${st.einheiten && !eigene[id] && (st.geredet || {})[id] !== transfer.woche(st) ? '' : 'disabled'}>Mit ihm reden: bessere Laune für 1 Einheit</button></div>`, [['Fertig', male, true]]);
       fotosLaden($('dialogbox'));
       $('dialogbox').onclick = e => {
         const b = e.target.closest('[data-lerne]');
         if (!b) return;
-        if (b.dataset.lerne === 'pause' ? mgr.erhole(st, id) : mgr.trainiere(st, id, b.dataset.lerne)) { ton.klick(); sichern(); }
+        if (b.dataset.lerne === 'pause' ? mgr.erhole(st, id) : b.dataset.lerne === 'rede' ? mgr.rede(st, id) : mgr.trainiere(st, id, b.dataset.lerne)) { ton.klick(); sichern(); }
         const oben = $('dialogbox').scrollTop;
         spielerDialog(id); $('dialogbox').scrollTop = oben;
       };
@@ -185,16 +208,17 @@ spiele.manager = {
     function ticker(sp) {
       const ereignisse = [], heimName = mgr.verein(st, sp.h).name, gastName = mgr.verein(st, sp.g).name, dort = mgr.verein(st, sp.heim ? sp.g : sp.h), pl = plaetze();
       // Wer gut schießt und weiter vorne spielt, trifft öfter
-      const lose = st.elf.map((id, i) => ({ T: 0, A: 1, M: 3, S: 6 }[pl[i]]) * Math.max(.2, (mgr.werte(st, id).schuss - 30) / 40)), alleLose = lose.reduce((a, b) => a + b, 0);
-      const schuetze = () => { let r = Math.random() * alleLose, i = 0; while (i < 10 && (r -= lose[i]) > 0) i++; return S(st.elf[i]); };
+      const lose = sp.elf.map((id, i) => ({ T: 0, A: 1, M: 3, S: 6 }[pl[i]]) * Math.max(.2, (mgr.werte(st, id).schuss - 30) / 40)), alleLose = lose.reduce((a, b) => a + b, 0);
+      const schuetze = () => { let r = Math.random() * alleLose, i = 0; while (i < 10 && (r -= lose[i]) > 0) i++; return S(sp.elf[i]); };
       const ihr = dort.spieler ? dort.spieler.filter(s => 'MS'.includes(s.pos)) : null, gegner = () => ihr ? eins(ihr).name : `Der Stürmer von ${dort.name}`;
       const heisst = id => S(id).name, fuer = e => (e.seite === 'h') === sp.heim ? (st.verein === 'vfb' ? 'den VfB' : wir()) : dort.name;
       sp.ereignisse.forEach(e => {
         const text = e.art !== 'tor' ? `${e.art === 'rot' ? 'Rote' : 'Gelbe'} Karte für ${heisst(e.wer)}.` : `Tor für ${fuer(e)}!${e.wer ? ` ${heisst(e.wer)} trifft.` : ''}${e.vorlage ? ` Vorlage: ${heisst(e.vorlage)}.` : ''}`;
         ereignisse.push({ min: e.min, text, karte: e.art !== 'tor' && e.art, ...(e.art === 'tor' && { tor: e.seite, wer: e.wer && S(e.wer) }) });
       });
-      const farbe = [() => `${schuetze().name} zieht ab, knapp drüber.`, () => 'Ecke für uns, die Abwehr klärt.', () => `Starke Parade von ${S(st.elf[0]).name}.`, () => `${gegner()} schießt an den Pfosten.`, () => 'Die Kurve singt.', () => `${schuetze().name} mit einem Hackentrick. Das Stadion tobt.`, () => 'Ein Hund läuft aufs Feld. Er ist schneller als alle anderen.', () => `${dort.name} drückt jetzt.`];
-      const muede = st.elf.filter(id => mgr.fit(st, id) < 55);
+      sp.verletzte.forEach(([id, n]) => ereignisse.push({ min: ganz(20, 88), text: `${heisst(id)} verletzt sich und fehlt ${spieleText(n)}.` }));
+      const farbe = [() => `${schuetze().name} zieht ab, knapp drüber.`, () => 'Ecke für uns, die Abwehr klärt.', () => `Starke Parade von ${S(sp.elf[0]).name}.`, () => `${gegner()} schießt an den Pfosten.`, () => 'Die Kurve singt.', () => `${schuetze().name} mit einem Hackentrick. Das Stadion tobt.`, () => 'Ein Hund läuft aufs Feld. Er ist schneller als alle anderen.', () => `${dort.name} drückt jetzt.`];
+      const muede = sp.elf.filter(id => mgr.fit(st, id) < 55);
       if (muede.length) farbe.push(() => `${S(eins(muede)).name} ist platt und braucht bald eine Pause.`);
       mische(farbe).slice(0, 5).forEach(f => ereignisse.push({ min: ganz(1, 90), text: f() }));
       ereignisse.push({ min: 45.5, text: 'Halbzeit.' }, { min: 91, text: 'Abpfiff!', ende: true });
@@ -218,36 +242,52 @@ spiele.manager = {
       });
     }
 
+    /** Erst die Vorschau, nach dem letzten Spiel der Saisonabschluss. */
     function anpfiff() {
       wahl = null;
-      if (europa.dran(st)) { const sp = europa.runde(st); if (st.europa.raus) europa.zuEnde(st); sichern(); return ticker(sp); }
-      if (st.tag >= st.plan.length) return abschluss();
-      const sp = mgr.spieltag(st);
+      if (seite === 'vorschau') return los();
+      if (!ansicht.naechstes(st)) return abschluss();
+      mgr.ersetzeVerletzte(st);
+      seite = 'vorschau'; male(); buehne.querySelector('.mgin').scrollTop = 0;
+    }
+    function los() {
+      const euro = europa.dran(st), sp = euro ? europa.runde(st) : mgr.spieltag(st);
+      if (euro && st.europa.raus) europa.zuEnde(st);
       sichern(); ticker(sp);
     }
     function abschluss() {
-      const p = mgr.rangliste(st).find(z => z.wir).platz, praemie = LIGA_PRAEMIEN[p - 1], start = europa.startgeld(p), [koenig] = statistik.beste(st, 'tore', 1);
-      const text = p === 1 ? 'Deutscher Meister! Die Schale gehört dir.' : p <= 4 ? 'Das reicht für die Champions League.' : p <= 6 ? 'Du spielst nächstes Jahr in der Europa League.' : p <= 15 ? 'Klasse gehalten.' : 'Das war knapp. Der Vorstand gibt dir noch eine Chance.';
-      dialog(`<h2>Platz ${p}</h2><p>${text}</p>${koenig ? `<p>Torschützenkönig ist <b>${sicher(S(koenig[0]).name)}</b> (${sicher(statistik.vereinVon(st, koenig[0]))}) mit ${koenig[1][1]} Toren.</p>` : ''}<p>Prämie für Platz ${p}: <b>${praemie} Mio.</b>${start ? `<br>Teilnahme an der ${EUROPA_NAME[europa.artFuer(p)]}: <b>${start} Mio.</b>` : ''}</p>`, [['Neue Saison', () => { if (p === 1) st.titel++; st = mgr.neueSaison(st); seite = 'elf'; sichern(); male(); jahresbericht(); }, true]]);
+      const reihe = mgr.rangliste(st), p = reihe.find(z => z.wir).platz, l = LIGEN[st.liga], art = mgr.europaArt(st, p), [koenig] = statistik.beste(st, 'tore', 1);
+      const b = st.wechselBericht ||= ligawelt.wechsel(st), auf = b[l.id].auf.includes(st.verein), ab = b[l.id].ab.includes(st.verein);
+      const d = [b[l.id].duell, ...Object.values(b).map(x => x.duell)].find(x => x && [x.oben, x.unten].includes(st.verein)), gegner = d && mgr.verein(st, d.oben === st.verein ? d.unten : d.oben).name;
+      sichern();
+      const text = [
+        p === 1 ? `${MEISTERTITEL[l.id] || `Meister der ${l.name}`}! Die Schale gehört dir.` : '',
+        d ? `In der Relegation gegen ${sicher(gegner)} hast du ${d.sieger === st.verein ? 'gewonnen' : 'verloren'}.` : '',
+        auf ? `Du steigst auf: ${LIGEN[UEBERGAENGE.find(u => u[1] === l.id)[0]].name}!` : ab ? `Du steigst ab: ${LIGEN[UEBERGAENGE.find(u => u[0] === l.id)[1]].name}. Nächstes Jahr kannst du zurückkommen.` : '',
+        art ? `Du spielst nächstes Jahr in der ${EUROPA_NAME[art]}.` : !auf && !ab && p > 1 ? 'Du bleibst in der Liga.' : '',
+      ].filter(Boolean).join(' ');
+      dialog(`<h2>Platz ${p}</h2><p>${text}</p>${koenig ? `<p>Torschützenkönig ist <b>${sicher(S(koenig[0]).name)}</b> (${sicher(statistik.vereinVon(st, koenig[0]))}) mit ${koenig[1][1]} Toren.</p>` : ''}<p>Prämie für Platz ${p}: <b>${mgr.geld(mgr.praemie(st, p))}</b>${art ? `<br>Teilnahme an der ${EUROPA_NAME[art]}: <b>${mgr.geld(EUROPA_PRAEMIEN[art].start)}</b>` : ''}</p>`,
+        [['Neue Saison', () => { if (p === 1 && l.stufe === 1) st.titel++; st = mgr.neueSaison(st); seite = 'elf'; liga = null; sichern(); male(); jahresbericht(b); }, true]]);
     }
-    function jahresbericht() {
+    function jahresbericht(wechsel) {
       const b = st.bericht, t = b && st.talente[b.talent];
       if (!t) return;
       const liste = l => l.sort((x, y) => Math.abs(y[1]) - Math.abs(x[1])).slice(0, 5).map(([id, d]) => `${sicher(S(id).name)} (${d > 0 ? '+' : '−'}${Math.abs(d)})`).join(', ');
-      dialog(`<h2>Alle sind ein Jahr älter</h2><div class="steckbrief"><div>${managerBild(S(b.talent))}</div><div><p><b>Neu aus dem Internat:</b><br>${sicher(t.name)}, ${t.alter} Jahre, ${POSITION[t.pos]}, Stärke ${mgr.staerke(st, b.talent)}</p>${b.besser.length ? `<p><b>Besser geworden:</b> ${liste(b.besser)}</p>` : ''}${b.schlechter.length ? `<p><b>Nicht mehr so stark:</b> ${liste(b.schlechter)}</p>` : ''}${b.ende.length ? `<p><b>Karriere beendet:</b> ${b.ende.map(sicher).join(', ')}</p>` : ''}</div></div>`, [['Los geht’s', null, true]]);
+      dialog(`<h2>Alle sind ein Jahr älter</h2><div class="steckbrief"><div>${managerBild(S(b.talent))}</div><div><p><b>Neu aus dem Internat:</b><br>${sicher(t.name)}, ${t.alter} Jahre, ${POSITION[t.pos]}, Stärke ${mgr.staerke(st, b.talent)}</p>${b.besser.length ? `<p><b>Besser geworden:</b> ${liste(b.besser)}</p>` : ''}${b.schlechter.length ? `<p><b>Nicht mehr so stark:</b> ${liste(b.schlechter)}</p>` : ''}${b.ende.length ? `<p><b>Karriere beendet:</b> ${b.ende.map(sicher).join(', ')}</p>` : ''}${b.weg.length ? `<p><b>Waren unzufrieden und sind gegangen:</b> ${b.weg.map(([n, v]) => `${sicher(n)} (${sicher(mgr.verein(st, v).name)})`).join(', ')}</p>` : ''}</div></div>`, [['Weiter', () => dialog(`<h2>Auf- und Absteiger</h2><div class="wechselliste">${ansicht.wechsel(st, wechsel)}</div>`, [['Los geht’s', null, true]]), true]]);
     }
 
     // ---------- Spielstand wählen ----------
-    function vereinWaehlen() {
+    function vereinWaehlen(l = 'bl1') {
       const eigener = standLesen('eigen');
       const kachel = (id, bild, name, text) => `<button data-verein="${id}">${bild}<b>${name}</b><small>${text}</small></button>`;
       const lage = (s, sonst) => s ? `<strong>Saison ${s.saison}, Platz ${mgr.rangliste(s).find(z => z.wir).platz}</strong>` : sonst;
-      const staerke = v => `<span class="sterne" aria-label="Stärke ${sterne(v)} von 5">${'★'.repeat(sterne(v))}<i>${'★'.repeat(5 - sterne(v))}</i></span> ${v.vorjahr[0] > 15 ? 'Aufsteiger' : `${v.vorjahr[0]}. Platz`}`;
+      const staerke = v => `<span class="sterne" aria-label="Stärke ${sterne(v)} von 5">${'★'.repeat(sterne(v))}<i>${'★'.repeat(5 - sterne(v))}</i></span>${v.vorjahr ? v.vorjahr[0] > 15 ? ' Aufsteiger' : ` ${v.vorjahr[0]}. Platz` : ''}`;
+      const auswahl = l === 'bl1' ? zurWahl() : LIGEN[l].vereine.map(id => vereine[id]).sort((a, b) => b.wert - a.wert);
       $('info').textContent = '';
-      buehne.innerHTML = `<div class="seite vereinsseite"><h2>Welchen Verein willst du trainieren?</h2><p class="leise">Die Sterne zeigen, wie stark ein Verein ist. Sie kommen aus der Tabelle der letzten Saison.</p><div class="vereinswahl">
-        ${zurWahl().map(v => kachel(v.id, logo(v), v.id === 'vfb' ? 'VfB Stuttgart' : v.name, lage(standLesen(v.id), staerke(v)))).join('')}
-        ${kachel('eigen', wappen(eigener ? eigener.eigen : { name: '?', farben: ['#a3abb7', '#e7eaee'] }), eigener ? sicher(eigener.eigen.name) : 'Eigener Verein', lage(eigener, 'Selbst gründen'))}
-        ${kachel('duell', '<svg viewBox="0 0 100 110" aria-hidden="true"><circle cx="50" cy="55" r="44" fill="#e2001a"/><text x="50" y="69" text-anchor="middle" font-size="40" font-weight="800" fill="#fff">1:1</text></svg>', 'Duell', 'Gegen Freunde')}</div></div>`;
+      buehne.innerHTML = `<div class="seite vereinsseite"><h2>Welchen Verein willst du trainieren?</h2><div class="ligawahl">${ansicht.ligaWahl(l, 'id="ligaWahl" aria-label="Liga"')}<p class="leise">${l === 'bl1' ? 'Die Sterne zeigen, wie stark ein Verein ist.' : LIGEN[l].stufe > 1 ? 'Hier hast du weniger Geld. Dafür kannst du aufsteigen! Die Spieler sind erfunden.' : 'Bei Vereinen ohne echten Kader sind die Spieler erfunden.'}</p></div><div class="vereinswahl">
+        ${auswahl.map(v => kachel(v.id, logo(v), v.id === 'vfb' ? 'VfB Stuttgart' : v.name, lage(standLesen(v.id), staerke(v)))).join('')}
+        ${l === 'bl1' ? kachel('eigen', wappen(eigener ? eigener.eigen : { name: '?', farben: ['#a3abb7', '#e7eaee'] }), eigener ? sicher(eigener.eigen.name) : 'Eigener Verein', lage(eigener, 'Selbst gründen')) + kachel('duell', '<svg viewBox="0 0 100 110" aria-hidden="true"><circle cx="50" cy="55" r="44" fill="#e2001a"/><text x="50" y="69" text-anchor="middle" font-size="40" font-weight="800" fill="#fff">1:1</text></svg>', 'Duell', 'Gegen Freunde') : ''}</div></div>`;
+      buehne.onchange = e => { if (e.target.id === 'ligaWahl') vereinWaehlen(e.target.value); };
       buehne.onclick = e => {
         const b = e.target.closest('[data-verein]'), id = b && b.dataset.verein;
         if (!b) return;
@@ -258,9 +298,43 @@ spiele.manager = {
       };
     }
     const gruenden = () => vereinBauen(buehne, v => v ? beginne(mgr.neu(v)) : vereinWaehlen());
-    function beginne(stand) { st = stand; speicher.schreib('manager-zuletzt', st.verein); wahl = null; buehne.onclick = klick; sichern(); male(); }
+    function beginne(stand) { st = stand; speicher.schreib('manager-zuletzt', st.verein); wahl = null; buehne.onclick = klick; buehne.oninput = buehne.onchange = eingabe; sichern(); male(); }
     function baue(id) {
       spielerBauen(buehne, mgr.verein(st, st.verein).farben, id === 'neu' ? null : id, () => { mgr.auffrischen(st); beginne(st); });
+    }
+
+    /** Auswahlfelder und Suche; beim Tippen wird nur die Trefferliste neu gezeichnet. */
+    function eingabe(e) {
+      const d = e.target.dataset;
+      if ('ligawahl' in d && e.type === 'change') { liga = e.target.value; male(); }
+      // Nicht auf change hören: Das käme beim Antippen eines Treffers und würde ihn unter dem Finger austauschen
+      if (d.suche && e.type === 'input') { suche[d.suche] = e.target.value; $('treffer').innerHTML = ansicht.treffer(st, suche); fotosLaden($('treffer')); }
+    }
+
+    // ---------- Verhandeln ----------
+    function verhandle(id, betrag) {
+      const s = S(id), wert = transfer.preis(st, s), wille = transfer.wille(st, id), hand = transfer.handgeld(st, id), dort = mgr.verein(st, transfer.vereinVon(st, id)).name, aufListe = st.markt.includes(id), sperre = transfer.gesperrt(st, id), zu = [['Verstanden', null, true]];
+      const kopfzeile = `<div class="steckbrief"><div>${managerBild(s)}</div><div><h2>${sicher(s.name)}</h2><p>${POSITION[s.pos]}, ${ausbau.alter(st, id)} Jahre, Stärke <b>${mgr.staerke(st, id)}</b></p><p>${sicher(dort)} ${ansicht.status(st, id)}</p><p>Marktwert ${mgr.geld(wert)}</p></div></div>`;
+      const zeig = (html, k) => { dialog(kopfzeile + html, k); fotosLaden($('dialogbox')); };
+      if (sperre) return zeig(`<p>${sicher(dort)} will gerade nicht mehr mit dir reden. Versuch es in ${sperre} ${sperre === 1 ? 'Spieltag' : 'Spieltagen'} wieder.</p>`, zu);
+      if (wille === 'nein') return zeig('<p><b>Er will nicht zu dir.</b> Dein Verein ist ihm noch nicht stark genug.</p>', zu);
+      betrag ??= Math.round(wert * 10) / 10;
+      const von = Math.max(.1, Math.round(wert * 5) / 10), bis = Math.max(von + 1, Math.round(wert * 22) / 10), schritt = bis > 20 ? .5 : .1;
+      zeig(`<p>${aufListe ? 'Sein Verein will ihn abgeben.' : 'Du willst ihn abwerben. Sein Verein gibt ihn nur für viel Geld her.'} ${wille === 'gern' ? 'Er kommt gern zu dir.' : `Er ist unentschlossen und will ${mgr.geld(hand)} Handgeld.`}</p>
+        <p class="gebot" id="gebot">${mgr.geld(betrag)}</p><div class="regler"><button class="k" data-gebot="-1" aria-label="Weniger">−</button><input type="range" id="gebotRegler" min="${von}" max="${bis}" step="${schritt}" value="${betrag}" aria-label="Gebot"><button class="k" data-gebot="1" aria-label="Mehr">+</button></div>
+        <p class="leise">Du hast ${mgr.geld(st.geld)} ${transfer.gebote(st, id) === 1 ? '<b>Das ist dein letztes Gebot.</b>' : 'Du hast zwei Gebote.'}</p>`, [['Gebot abgeben', () => gebotAb(id, +regler.value), true], ['Abbrechen']]);
+      const regler = $('gebotRegler'), neu = () => { $('gebot').textContent = mgr.geld(+regler.value); };
+      regler.oninput = neu;
+      $('dialogbox').onclick = e => { const b = e.target.closest('[data-gebot]'); if (b) { regler.value = +regler.value + b.dataset.gebot * schritt; neu(); } };
+    }
+    function gebotAb(id, betrag) {
+      const s = S(id), hand = transfer.handgeld(st, id), dort = mgr.verein(st, transfer.vereinVon(st, id)).name;
+      if (betrag + hand > st.geld) return dialog(`<h2>Zu teuer</h2><p>Du brauchst ${mgr.geld(betrag + hand)} Du hast ${mgr.geld(st.geld)}</p>`, [['Anderes Gebot', () => verhandle(id, betrag), true], ['Abbrechen']]);
+      const a = transfer.biete(st, id, betrag);
+      sichern(); male();
+      if (a.ja) { ton.tor(); return dialog(`<h2>${sicher(dort)} sagt Ja!</h2><p><b>${sicher(s.name)}</b> spielt jetzt für dich. Du zahlst ${mgr.geld(betrag)}${hand ? ` Dazu kommen ${mgr.geld(hand)} Handgeld.` : ''}</p>`, [['Super', null, true]]); }
+      ton.daneben();
+      dialog(`<h2>${sicher(dort)} sagt Nein</h2><p>„${a.antwort}“</p><p>${a.rest ? 'Du darfst noch ein Gebot abgeben.' : `Das war dein letztes Gebot. Erst in ${SPERRE_TAGE} Spieltagen kannst du es wieder versuchen.`}</p>`, a.rest ? [['Mehr bieten', () => verhandle(id, betrag), true], ['Später']] : [['Verstanden', null, true]]);
     }
 
     function klick(e) {
@@ -269,6 +343,7 @@ spiele.manager = {
       const d = b.dataset;
       if (d.stat) statWas = d.stat;
       else if (d.seite) { seite = d.seite; wahl = null; buehne.querySelector('.mgin').scrollTop = 0; }
+      else if (d.markt) { markt = d.markt; buehne.querySelector('.mgin').scrollTop = 0; }
       else if (d.id) tippe(d.id);
       else if (d.form) { st.formation = d.form; wahl = null; mgr.beste(st); }
       else if (d.taktik) st.taktik = d.taktik;
@@ -280,15 +355,18 @@ spiele.manager = {
       else if (d.tun === 'vonvorn') return dialog('<h2>Ganz neu anfangen?</h2><p>Dein Spielstand mit diesem Verein ist dann weg. Deine eigenen Spieler bleiben.</p>', [['Neu anfangen', () => { seite = 'elf'; st.verein === 'eigen' ? gruenden() : beginne(mgr.neu(st.verein)); }, true], ['Abbrechen']]);
       else if (d.tun === 'praemien') return praemienListe();
       else if (d.tun === 'muenzen') { profil.muenzen -= 50; st.geld += 1; profilSichern(); }
-      else if (d.kauf) {
-        const s = S(d.kauf), w = mgr.wert(st, s.id);
-        if (w > st.geld) return dialog(`<h2>Zu teuer</h2><p>${sicher(s.name)} kostet ${mgr.geld(w)} Du hast ${mgr.geld(st.geld)}</p>`, [['Verstanden', null, true]]);
-        return dialog(`<h2>${sicher(s.name)} kaufen?</h2><p>${POSITION[s.pos]}, ${ausbau.alter(st, s.id)} Jahre, Stärke ${mgr.staerke(st, s.id)}. Er ${ausbau.entwicklung(ausbau.alter(st, s.id)).replace('im besten Alter', 'ist im besten Alter')}.</p><p>Er kostet ${mgr.geld(w)}</p>`, [['Kaufen', () => { st.geld -= w; st.kader.push(s.id); st.markt = st.markt.filter(i => i !== s.id); sichern(); male(); }, true], ['Abbrechen']]);
-      } else if (d.verkauf || d.angebot) {
+      else if (d.kauf) return verhandle(d.kauf);
+      else if (d.tun === 'ablehnen') st.angebot = null;
+      else if (d.tun === 'mehr') {
+        const name = mgr.verein(st, st.angebot.verein).name, ja = transfer.mehrVerlangen(st);
+        dialog(ja ? `<h2>Sie legen etwas drauf</h2><p>${sicher(name)} zahlt jetzt <b>${mgr.geld(st.angebot.geld)}</b></p>` : `<h2>Das war zu viel</h2><p>${sicher(name)} zieht das Angebot zurück.</p>`, [['Verstanden', null, true]]);
+      }
+      else if (d.verkauf || d.angebot) {
         const s = S(d.verkauf || d.angebot), w = d.angebot ? st.angebot.geld : mgr.wert(st, s.id) * .8, rest = st.kader.filter(i => i !== s.id);
         if (rest.length < 14 || !rest.some(i => S(i).pos === 'T')) return dialog('<h2>Geht nicht</h2><p>Du brauchst mindestens 14 Spieler und einen Torwart.</p>', [['Verstanden', null, true]]);
-        return dialog(`<h2>${sicher(s.name)} verkaufen?</h2><p>${d.angebot ? `${EUROPA_TEAMS[st.angebot.verein].name} zahlt dir` : 'Du bekommst'} ${mgr.geld(w)}</p>`, [['Verkaufen', () => { st.geld += w; st.kader = rest; delete st.plus[s.id]; delete st.talente[s.id]; if (!spieler[s.id]) delete st.stat[s.id]; if (st.elf.includes(s.id)) mgr.beste(st); sichern(); male(); }, true], ['Abbrechen']]);
+        return dialog(`<h2>${sicher(s.name)} verkaufen?</h2><p>${d.angebot ? `${sicher(mgr.verein(st, st.angebot.verein).name)} zahlt dir` : 'Du bekommst'} ${mgr.geld(w)}</p>`, [['Verkaufen', () => { transfer.gib(st, s.id, d.angebot ? st.angebot.verein : transfer.abnehmer(st, mgr.staerke(st, s.id), st.verein), w); sichern(); male(); }, true], ['Abbrechen']]);
       } else if (d.tun === 'anpfiff') return anpfiff();
+      else if (d.tun === 'los') return los();
       else return;
       sichern(); male();
     }
@@ -298,7 +376,7 @@ spiele.manager = {
     vereinWaehlen();
     return () => {
       if (stopp) stopp();
-      buehne.onclick = null; $('dialogbox').onclick = null;
+      buehne.onclick = buehne.oninput = buehne.onchange = null; $('dialogbox').onclick = null;
       if (zug && zug.bild) zug.bild.remove();
       horcher.forEach(([wo, was, tun]) => wo.removeEventListener(was, tun));
     };

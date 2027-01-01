@@ -33,7 +33,6 @@ const EUROPA_PRAEMIEN = {
 const europa = {
   /** Wettbewerb, für den ein Platz in der Liga reicht. */
   artFuer: platz => platz <= 4 ? 'CL' : platz <= 6 ? 'EL' : null,
-  startgeld: platz => (EUROPA_PRAEMIEN[europa.artFuer(platz)] || { start: 0 }).start,
   /** Prämie für unser Spiel in Runde r. */
   bonus(e, r, { wir, die, weiter }) {
     const p = EUROPA_PRAEMIEN[e.art];
@@ -41,7 +40,7 @@ const europa = {
     return weiter ? { 7: p.halb, 9: p.finale, 10: p.titel }[r] : 0;
   },
   neu(st, art) {
-    const teams = mische(EUROPA_LISTEN[art]).slice(0, 15).sort((a, b) => EUROPA_TEAMS[b].wert - EUROPA_TEAMS[a].wert);
+    const teams = mische(EUROPA_LISTEN[art].filter(v => v !== st.verein)).slice(0, 15).sort((a, b) => EUROPA_TEAMS[b].wert - EUROPA_TEAMS[a].wert);
     teams.splice(8, 0, st.verein);                                   // wir kommen aus dem dritten Lostopf
     const toepfe = [0, 4, 8, 12].map(i => mische(teams.slice(i, i + 4)));
     const gruppen = [0, 1, 2, 3].map(g => toepfe.map(t => t[g]));
@@ -89,7 +88,7 @@ const europa = {
     }
     e.runde++;
     if (!unser) return null;
-    const sp = mgr.abrechnen(st, unser, 1.5), bonus = europa.bonus(e, r, { ...sp, weiter: unser.weiter });
+    const elf = [...st.elf], sp = { ...mgr.abrechnen(st, unser, 1.5), elf }, bonus = europa.bonus(e, r, { ...sp, weiter: unser.weiter });
     st.geld += bonus;
     if (r === 10 && unser.weiter) st.euroTitel++;
     return { ...sp, europa: EUROPA_NAME[e.art], runde: EUROPA_RUNDEN[r], ...unser, bonus, titel: r === 10 && unser.weiter, raus: e.raus, gruppeGeschafft: r === 5 && !e.raus };

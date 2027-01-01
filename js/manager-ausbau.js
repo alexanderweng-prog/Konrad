@@ -15,11 +15,11 @@ const NACHNAMEN = 'Häberle|Pfleiderer|Öztürk|Schwab|Maier|Kovač|Bäuerle|Dia
 const ausbau = {
   stufe: (st, a) => (st.anlagen || {})[a] || 1,
   eintritt: st => .9 + (ausbau.stufe(st, 'stadion') - 1) * .3,
-  fanartikel: st => (ausbau.stufe(st, 'shop') - 1) * .2,
+  fanartikel: st => (ausbau.stufe(st, 'shop') - 1) * .2 * mgr.stufengeld(st),
   einheiten: st => 2 + ausbau.stufe(st, 'platz'),
   einheitenMax: st => 10 + 2 * ausbau.stufe(st, 'platz'),
   erholung: st => 20 + 4 * ausbau.stufe(st, 'reha'),
-  preis: (st, a) => ANLAGEN[a].preis[ausbau.stufe(st, a) - 1],      // undefined = fertig ausgebaut
+  preis(st, a) { const p = ANLAGEN[a].preis[ausbau.stufe(st, a) - 1]; return p && Math.round(p * mgr.stufengeld(st) * 10) / 10; },   // undefined = fertig ausgebaut; in unteren Ligen billiger
   baue(st, a) {
     const p = ausbau.preis(st, a);
     if (p === undefined || p > st.geld) return false;
@@ -45,7 +45,15 @@ const ausbau = {
 
   /** Zum Saisonwechsel: Junge werden von allein besser, Ältere bauen ab, das Internat bringt ein Talent. */
   jahreswechsel(st) {
-    const bericht = { besser: [], schlechter: [], ende: [], talent: null };
+    const bericht = { besser: [], schlechter: [], ende: [], weg: [], talent: null };
+    // Wer sehr unzufrieden ist, geht von sich aus
+    for (const id of st.kader.filter(i => !eigene[i] && mgr.laune(st, i) < 12).sort((x, y) => mgr.laune(st, x) - mgr.laune(st, y)).slice(0, 2)) {
+      const rest = st.kader.filter(i => i !== id);
+      if (rest.length < 16 || !rest.some(i => mgr.spieler(st, i).pos === 'T')) continue;
+      const an = transfer.abnehmer(st, mgr.staerke(st, id), st.verein);
+      bericht.weg.push([mgr.spieler(st, id).name, an]);
+      transfer.gib(st, id, an, mgr.wert(st, id) * .9);
+    }
     for (const id of [...st.kader]) {
       const tor = st.kader.filter(i => mgr.spieler(st, i).pos === 'T');
       if (eigene[id] || !ausbau.zuAlt(st, id) || st.kader.length <= 14 || (tor.length === 1 && tor[0] === id)) continue;

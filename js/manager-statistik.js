@@ -1,17 +1,17 @@
 'use strict';
-// Liga-Manager: Wer trifft, wer legt auf, wer sieht Karten? Gilt für alle 18 Vereine, damit es eine echte Torschützenliste gibt.
+// Liga-Manager: Wer trifft, wer legt auf, wer sieht Karten? Gilt für die ganze Liga, damit es eine echte Torschützenliste gibt.
 // st.stat (Liga, alle Vereine) und st.statEuro (Europapokal, nur unser Team): Spieler -> [Spiele, Tore, Vorlagen, Gelb, Rot, zu null]
 
 const STAT = { tore: 1, vorlagen: 2, gelb: 3, rot: 4, null: 5 };
 const statistik = {
   /** Die üblichen Verdächtigen eines Computer-Vereins: [Kürzel, Platz], ohne Spieler, die bei uns sind. */
   stamm(st, verein) {
-    const frei = (vereine[verein] || EUROPA_TEAMS[verein]).spieler.filter(s => !st.kader.includes(s.id)).sort((a, b) => b.staerke - a.staerke);
+    const frei = transfer.kader(st, verein).sort((a, b) => ausbau.zuAlt(st, a.id) - ausbau.zuAlt(st, b.id) || b.staerke - a.staerke);
     return [['T', 1], ['A', 5], ['M', 5], ['S', 3]].flatMap(([p, n]) => frei.filter(s => mgr.heimat(s) === p).slice(0, n).map(s => [s.id, p]));
   },
   team(st, verein) {
     if (verein === st.verein) { const pl = FORMATIONEN[st.formation].split(' '); return st.elf.map((id, i) => [id, pl[i]]); }
-    return (vereine[verein] || EUROPA_TEAMS[verein]).spieler ? statistik.stamm(st, verein) : [];     // nicht jeder Verein aus dem Ausland hat einen Kader
+    return statistik.stamm(st, verein);
   },
   /** Zieht einen Spieler nach Platz und Können; ohne = dieser nicht. */
   zieh(st, team, gewicht, wert, ohne) {
@@ -38,8 +38,8 @@ const statistik = {
     return liste;
   },
   /** Trägt ein Spiel ein und gibt seine Ereignisse zurück. */
-  buche(st, h, g, a, b) {
-    const euro = !!(EUROPA_TEAMS[h] || EUROPA_TEAMS[g]), ziel = euro ? st.statEuro : st.stat, liste = statistik.ereignisse(st, h, g, a, b);
+  buche(st, h, g, a, b, euro = false) {
+    const ziel = euro ? st.statEuro : st.stat, liste = statistik.ereignisse(st, h, g, a, b);
     const plus = (id, i) => { if (id && (!euro || st.kader.includes(id))) (ziel[id] ||= [0, 0, 0, 0, 0, 0])[i]++; };
     for (const [verein, gegentore] of [[h, b], [g, a]]) {
       const team = statistik.team(st, verein);
@@ -56,7 +56,7 @@ const statistik = {
     const zahl = z => was === 'karten' ? z[3] + 3 * z[4] : z[STAT[was]];
     return Object.entries(st.stat).filter(([id, z]) => zahl(z) && mgr.gibtEs(st, id)).sort((a, b) => zahl(b[1]) - zahl(a[1]) || b[1][1] + b[1][2] - a[1][1] - a[1][2]).slice(0, n);
   },
-  vereinVon: (st, id) => st.kader.includes(id) || !spieler[id] ? mgr.verein(st, st.verein).name : spieler[id].verein.name,
+  vereinVon: (st, id) => mgr.verein(st, transfer.vereinVon(st, id)).name,
 };
 
 const STATLISTEN = { tore: 'Tore', vorlagen: 'Vorlagen', karten: 'Karten', null: 'Zu null' };

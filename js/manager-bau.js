@@ -22,7 +22,7 @@ function gesicht(a, farben, nr) {
     <g fill="${a.haar}">${a.frisur === 'lang' ? FRISUREN.kurz : FRISUREN[a.frisur]}</g>${nr ? `<text x="50" y="106" text-anchor="middle" font-size="15" font-weight="800" fill="${istDunkel(g) ? '#fff' : '#1b1d24'}">${nr}</text>` : ''}</svg></div>`;
 }
 /** Bild eines Spielers im Manager: Foto oder gezeichnetes Gesicht. */
-const managerBild = s => s.eigen ? gesicht(s.aussehen, s.verein.farben, s.nr) : portrait(s);
+const managerBild = s => s.aussehen ? gesicht(s.aussehen, s.verein.farben, s.nr) : portrait(s);
 
 const SCHILDER = {   // eigene Muster in Vereinsfarben, damit man die Schilder schnell unterscheidet
   quer: g => `<path d="M8 38h84v28H8z" fill="${g}"/>`, halb: g => `<path d="M50 8h42v50c0 28-20 42-42 52z" fill="${g}"/>`,
@@ -33,8 +33,10 @@ const VEREINSSCHILD = {
   vfb: ['VFB', 'quer'], fcb: ['FCB', 'kopf'], bvb: ['BVB', 'streifen'], rbl: ['RBL', 'schraeg'], tsg: ['TSG', 'sparren'], lev: ['B04', 'halb'], scf: ['SCF', 'schraeg'], sge: ['SGE', 'streifen'], fca: ['FCA', 'halb'],
   m05: ['M05', 'kopf'], fcu: ['FCU', 'quer'], bmg: ['BMG', 'sparren'], hsv: ['HSV', 'halb'], koe: ['KÖLN', 'streifen'], svw: ['SVW', 'schraeg'], s04: ['S04', 'kopf'], sve: ['SVE', 'sparren'], scp: ['SCP', 'quer'],
 };
+/** Drei Buchstaben für das Schild: Anfangsbuchstaben oder der Anfang des längsten Worts. */
+const kuerzel = name => { const w = name.replace(/^1\. /, '').split(/[\s-]+/); return (w.length > 2 ? w.map(x => x[0]).join('') : w.sort((a, b) => b.length - a.length)[0]).slice(0, 3).toUpperCase(); };
 function wappen(v) {
-  const [f, g] = v.farben, [text, muster] = VEREINSSCHILD[v.id] || [v.name.split(/\s+/).map(w => w[0]).join('').slice(0, 3).toUpperCase(), 'quer'], d = 'M8 8h84v50c0 28-20 42-42 52C28 100 8 86 8 58z';
+  const [f, g] = v.farben, [text, muster] = VEREINSSCHILD[v.id] || [kuerzel(v.name), Object.keys(SCHILDER)[[...v.name].reduce((n, z) => n + z.charCodeAt(0), 0) % 6]], d = 'M8 8h84v50c0 28-20 42-42 52C28 100 8 86 8 58z';
   return `<svg class="wappenbild" viewBox="0 0 100 116" aria-hidden="true"><path d="${d}" fill="${f}"/>${SCHILDER[muster](g)}<path d="${d}" fill="none" stroke="#1b1d24" stroke-width="5"/><text x="50" y="62" text-anchor="middle" font-size="${text.length > 3 ? 25 : 31}" font-weight="800" fill="#fff" stroke="#1b1d24" stroke-width="7" stroke-linejoin="round" paint-order="stroke">${sicher(text)}</text></svg>`;
 }
 
@@ -95,7 +97,7 @@ function vereinBauen(buehne, fertig) {
     buehne.innerHTML = `<div class="seite bau"><div><div class="baubild">${wappen(zeig)}</div><p class="bauzahl">${sicher(zeig.name)}</p><div class="knoepfe"><button class="k rot" data-tun="fertig">Verein gründen</button><button class="k" data-tun="abbruch">Abbrechen</button></div></div>
       <div><h3>Name</h3><div class="einnaehen"><input id="bName" maxlength="16" placeholder="Zum Beispiel FC Konrad" value="${sicher(v.name)}" aria-label="Name vom Verein"></div>
         <h3>Erste Farbe</h3>${farbwahl(alleFarben, 0, v.farben[0])}<h3>Zweite Farbe</h3>${farbwahl(alleFarben, 1, v.farben[1])}
-        <p class="leise">Dein Verein spielt in der Bundesliga, für Paderborn. Du startest mit 20 zufälligen Spielern und 20 Mio. in der Kasse. Der VfB ist dann dein Gegner!</p></div></div>`;
+        <p class="leise">Dein Verein spielt in der Bundesliga, für Paderborn. Paderborn rutscht in die 2. Bundesliga. Du startest mit 20 zufälligen Spielern und 20 Mio. in der Kasse. Der VfB ist dann dein Gegner!</p></div></div>`;
     const feld = buehne.querySelector('#bName');
     feld.oninput = () => { v.name = feld.value; const z = { ...v, name: v.name.trim() || 'Dein Verein' }; buehne.querySelector('.baubild').innerHTML = wappen(z); buehne.querySelector('.bauzahl').textContent = z.name; };
   }

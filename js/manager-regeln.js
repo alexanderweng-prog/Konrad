@@ -62,23 +62,32 @@ const mgr = {
   },
   staerke: (st, id) => Math.round(mgr.staerkeAuf(st, id, mgr.heimat(mgr.spieler(st, id)))),
   fit: (st, id) => st.fit[id] ?? 100,
-  /** Was ein Spieler gerade wirklich bringt: Stärke auf dem Platz mal Fitness. */
-  leistung: (st, id, platz) => mgr.staerkeAuf(st, id, platz) * (.75 + .25 * mgr.fit(st, id) / 100),
+  /** Was ein Spieler gerade wirklich bringt: Stärke auf dem Platz mal Fitness, dazu etwas Laune. */
+  leistung: (st, id, platz) => mgr.staerkeAuf(st, id, platz) * (.75 + .25 * mgr.fit(st, id) / 100) * (.96 + .05 * mgr.laune(st, id) / 100),
+  /** Zufriedenheit von 0 bis 100. Wer spielt und gewinnt, ist froh. Selbst erfundene Spieler sind es immer. */
+  laune: (st, id) => eigene[id] ? 90 : st.laune[id] ?? 70,
+  /** So viele Spiele fehlt er noch. */
+  verletzt: (st, id) => st.verletzt[id] || 0,
   /** Marktwert in Mio.: Stärke und Alter zählen. */
   wert: (st, id) => Math.round(25 * 1.13 ** (mgr.staerke(st, id) - 50) * ausbau.preisfaktor(ausbau.alter(st, id))) / 100,
 
-  /** Neuer Spielstand: mit einem Bundesligisten (Kürzel) oder einem eigenen Verein (Objekt), der den Letzten ersetzt. */
+  /** Leere Felder eines Spielstands. */
+  leer: () => ({ wechsel: {}, gespraech: {}, sperre: {}, berichte: [], form: {}, laune: {}, verletzt: {}, verlauf: {} }),
+  /** Neuer Spielstand: mit einem Verein aus einer der Ligen (Kürzel) oder einem eigenen Verein (Objekt), der den Letzten ersetzt. */
   neu(wahl = 'vfb') {
     const eigenerVerein = typeof wahl === 'object' && wahl;
-    const st = { verein: eigenerVerein ? 'eigen' : wahl, geld: 10, saison: 0, titel: 0, euroTitel: 0, plus: {}, stat: {}, statEuro: {}, koenige: [], talente: {}, seit: {}, anlagen: {}, konkurrenz: 0, formation: '4-4-2', taktik: 'ausgeglichen' };
+    const st = { verein: eigenerVerein ? 'eigen' : wahl, geld: 10, saison: 0, titel: 0, euroTitel: 0, plus: {}, stat: {}, statEuro: {}, koenige: [], talente: {}, seit: {}, anlagen: {}, konkurrenz: 0, formation: '4-4-2', taktik: 'ausgeglichen', ...mgr.leer() };
     if (eigenerVerein) {
       const letzter = ligen[0].vereine.find(v => v.vorjahr[0] === ligen[0].vereine.length);
       Object.assign(st, { eigen: eigenerVerein, ersetzt: letzter.id, geld: 20 });
       const topf = mische(Object.values(spieler).filter(s => !s.ausland && s.verein.id !== 'vfb' && s.staerke >= 66 && s.staerke <= 75));
       st.kader = [['T', 2], ['A', 7], ['M', 7], ['S', 4]].flatMap(([p, n]) => topf.filter(s => s.pos === p).slice(0, n).map(s => s.id));
     } else st.kader = vereine[wahl].spieler.map(s => s.id);
+    st.welt = ligawelt.neu(st); st.liga = ligawelt.ligaVon(st.welt, st.verein);
+    st.geld *= mgr.stufengeld(st);
     return mgr.neueSaison(st);
   },
+  stufengeld: st => STUFENGELD[LIGEN[st.liga].stufe],
   /** Ältere Spielstände ergänzen und den Kader mit den eigenen Spielern abgleichen. */
   auffrischen(st) {
     st.stat ||= {}; st.statEuro ||= {}; st.koenige ||= [];
@@ -86,64 +95,67 @@ const mgr = {
     st.verein ||= 'vfb'; st.plus ||= {}; st.serie ||= {}; st.einheiten ??= 6; st.euroTitel ||= 0;
     if (st.europa === undefined && st.saison === 1 && st.tag < 20) st.europa = europa.neu(st, 'CL');
     const vorher = st.kader.length;
+    for (const [k, v] of Object.entries(mgr.leer())) st[k] ||= v;
+    if (!st.welt) {                                                   // Spielstände von vor den anderen Ligen
+      st.liga = 'bl1'; st.welt = ligawelt.neu(st); st.welt.bl1.ids = Object.keys(st.tabelle);
+      ligawelt.weiter(st); mgr.neuerMarkt(st);
+    }
     st.kader = st.kader.filter(id => mgr.gibtEs(st, id));
     mgr.eigeneDazu(st);
     st.markt = st.markt.filter(id => mgr.gibtEs(st, id));
-    if (st.angebot === undefined) mgr.neuerMarkt(st);               // Spielstände von vor dem Auslandsmarkt
     if (st.kader.length < vorher || st.elf.some(id => !st.kader.includes(id))) mgr.beste(st);
     return st;
   },
   eigeneDazu(st) { for (const id in eigene) { st.seit[id] ??= st.saison; if (!st.kader.includes(id)) st.kader.push(id); } },
-  vereineIn: st => ligen[0].vereine.map(v => v.id === st.ersetzt ? 'eigen' : v.id),
+  /** Platz der letzten Saison; im ersten Jahr nach Stärke geordnet. */
+  vorjahresplatz: st => st.verein === 'eigen' ? 1 : st.liga === 'bl1' ? vereine[st.verein].vorjahr[0] : 1 + LIGEN[st.liga].vereine.filter(v => vereine[v].wert > vereine[st.verein].wert).length,
+  /** Prämie am Saisonende: nach Platz, in den unteren Ligen weniger. */
+  praemie(st, platz) { const n = Object.keys(st.tabelle).length; return Math.round(LIGA_PRAEMIEN[Math.round((platz - 1) / (n - 1) * 17)] * mgr.stufengeld(st) * 10) / 10; },
+  /** Wettbewerb in Europa, für den ein Platz reicht: nur aus den ersten Ligen. */
+  europaArt: (st, platz) => LIGEN[st.liga].stufe === 1 ? europa.artFuer(platz) : null,
   neueSaison(alt) {
-    const platz = alt.saison ? mgr.rangliste(alt).find(z => z.wir).platz : alt.verein === 'eigen' ? 1 : vereine[alt.verein].vorjahr[0];
-    const st = { ...alt, saison: alt.saison + 1, tag: 0, einheiten: 8, bericht: null, fit: {}, serie: {}, elf: [], markt: [], ergebnisse: [], letzte: null };
+    const platz = alt.saison ? mgr.rangliste(alt).find(z => z.wir).platz : mgr.vorjahresplatz(alt), art = mgr.europaArt(alt, platz);
+    const st = { ...alt, saison: alt.saison + 1, tag: 0, einheiten: 8, bericht: null, fit: {}, serie: {}, verletzt: {}, gespraech: {}, sperre: {}, verlauf: {}, elf: [], ergebnisse: [], letzte: null, markt: alt.markt || [] };
     mgr.eigeneDazu(st);
     if (alt.saison) {
       const [bester] = statistik.beste(alt, 'tore', 1);
       if (bester) st.koenige = [{ saison: alt.saison, name: mgr.spieler(alt, bester[0]).name, verein: statistik.vereinVon(alt, bester[0]), tore: bester[1][1] }, ...alt.koenige].slice(0, 8);
       st.stat = {}; st.statEuro = {};
       st.bericht = ausbau.jahreswechsel(st);
+      st.geld += mgr.praemie(alt, platz) + (art ? EUROPA_PRAEMIEN[art].start : 0);
+      // Auf- und Abstieg in allen Ligen; gute und schlechte Jahre gleichen sich langsam aus
+      const wechsel = alt.wechselBericht || ligawelt.wechsel(alt);
+      st.welt = ligawelt.umsetzen(alt, wechsel); st.liga = ligawelt.ligaVon(st.welt, st.verein); st.wechselBericht = null;
+      for (const l in st.welt) for (const v of st.welt[l].ids) st.form[v] = Math.round(klemme((st.form[v] || 0) * .6 + Math.random() * 3 - 1.5, -4, 4) * 10) / 10;
       // Wer oft oben steht, bekommt stärkere Gegner; wer unten steht, schwächere
-      st.konkurrenz = klemme(st.konkurrenz + (platz <= 2 ? 1.2 : platz >= 10 ? -1 : 0), 0, 8);
+      st.konkurrenz = st.liga !== alt.liga ? 0 : klemme(st.konkurrenz + (platz <= 2 ? 1.2 : platz >= 10 ? -1 : 0), 0, 8);
+      for (const id of st.kader) st.laune[id] = Math.round((mgr.laune(st, id) + 70) / 2);
     }
-    const ids = mgr.vereineIn(st);
+    const ids = st.welt[st.liga].ids;
     st.tabelle = Object.fromEntries(ids.map(v => [v, { sp: 0, pkt: 0, tore: 0, gegen: 0 }]));
-    st.plan = mgr.spielplan(mische(ids));
-    const art = europa.artFuer(platz);
+    st.plan = mgr.spielplan(ids);
     st.europa = art ? europa.neu(st, art) : null;
-    if (alt.saison) st.geld += LIGA_PRAEMIEN[platz - 1] + europa.startgeld(platz);
     mgr.beste(st); mgr.neuerMarkt(st);
     return st;
   },
-  /** Jeder gegen jeden, Hin- und Rückrunde (Kreisverfahren). */
-  spielplan(ids) {
-    const n = ids.length, runden = [];
-    for (let r = 0; r < n - 1; r++) {
-      const kreis = [ids[0], ...ids.slice(1).map((_, i, a) => a[(i + r) % a.length])];
-      runden.push(Array.from({ length: n / 2 }, (_, i) => (r + i) % 2 ? [kreis[i], kreis[n - 1 - i]] : [kreis[n - 1 - i], kreis[i]]));
-    }
-    return [...runden, ...runden.map(t => t.map(([a, b]) => [b, a]))];
+  /** Spiele in Runde r, jeder gegen jeden (Kreisverfahren); die zweite Hälfte ist die Rückrunde. */
+  paarungen(ids, runde) {
+    const n = ids.length, r = runde % (n - 1), kreis = [ids[0], ...ids.slice(1).map((_, i, a) => a[(i + r) % a.length])];
+    return Array.from({ length: n / 2 }, (_, i) => (r + i + (runde >= n - 1)) % 2 ? [kreis[i], kreis[n - 1 - i]] : [kreis[n - 1 - i], kreis[i]]);
   },
-  /** Beste Elf für die gewählte Aufstellung; müde Spieler bekommen von selbst eine Pause. */
+  spielplan: ids => Array.from({ length: 2 * (ids.length - 1) }, (_, r) => mgr.paarungen(ids, r)),
+  /** Beste Elf für die gewählte Aufstellung; müde Spieler bekommen von selbst eine Pause, verletzte fehlen. */
   beste(st) {
     const plaetze = FORMATIONEN[st.formation].split(' '), vergeben = new Set(), elf = Array(plaetze.length).fill(null);
-    const paare = st.kader.flatMap(id => ['T', 'A', 'M', 'S'].map(p => [mgr.leistung(st, id, p), id, p])).sort((a, b) => b[0] - a[0]);
+    const gesund = st.kader.filter(id => !mgr.verletzt(st, id)), reicht = gesund.length > 10 && gesund.some(id => mgr.heimat(mgr.spieler(st, id)) === 'T');
+    const paare = (reicht ? gesund : st.kader).flatMap(id => ['T', 'A', 'M', 'S'].map(p => [mgr.leistung(st, id, p), id, p])).sort((a, b) => b[0] - a[0]);
     for (const [, id, p] of paare) {
       const i = vergeben.has(id) ? -1 : plaetze.findIndex((x, n) => x === p && !elf[n]);
       if (i >= 0) { elf[i] = id; vergeben.add(id); }
     }
     st.elf = elf;
   },
-  neuerMarkt(st) {
-    const drin = new Set(st.kader), alle = Object.values(spieler).filter(s => !drin.has(s.id) && !ausbau.zuAlt(st, s.id));
-    // Je Topf ein paar bezahlbare gute, dazu zufällige andere: sechs aus der Bundesliga, fünf aus dem Ausland
-    const zieh = (topf, gute, andere) => [...mische(mische(topf.filter(s => mgr.wert(st, s.id) <= st.geld)).sort((a, b) => b.staerke - a.staerke).slice(0, gute * 10)).slice(0, gute), ...mische(topf.filter(s => s.staerke > 68)).slice(0, andere)];
-    st.markt = [...new Set([...zieh(alle.filter(s => !s.ausland), 3, 3), ...zieh(alle.filter(s => s.ausland), 2, 3)].map(s => s.id))];
-    // Manchmal will ein Verein aus dem Ausland einen von uns und zahlt mehr als sonst
-    const begehrt = st.kader.filter(id => !eigene[id] && mgr.staerke(st, id) >= 72), id = Math.random() < .3 && eins(begehrt), kaeufer = id && eins(Object.values(EUROPA_TEAMS).filter(t => t !== mgr.spieler(st, id).verein));
-    st.angebot = id ? { id, verein: kaeufer.id, geld: Math.round(mgr.wert(st, id) * (1.1 + Math.random() * .4) * 10) / 10 } : null;
-  },
+  neuerMarkt(st) { transfer.neueListe(st); transfer.neuesAngebot(st); },
 
   // ---------- Training ----------
   kannTrainieren: (st, id, k) => st.einheiten > 0 && ((st.plus[id] || {})[k] || 0) < ausbau.spielraum(ausbau.alter(st, id)) && mgr.werte(st, id)[k] < 95 && mgr.fit(st, id) > 43,
@@ -169,7 +181,7 @@ const mgr = {
 
   // ---------- Spiele ----------
   teamwert(st, v) {
-    if (v !== st.verein) { const w = (EUROPA_TEAMS[v] ? EUROPA_TEAMS[v].wert : 59 + vereine[v].vorjahr[1] * .2) + (st.konkurrenz || 0); return [w, w]; }
+    if (v !== st.verein) { const w = ligawelt.wert(st, v) + st.konkurrenz; return [w, w]; }
     const plaetze = FORMATIONEN[st.formation].split(' ');
     return mgr.kraft(st.formation, st.taktik, st.elf.map((id, i) => mgr.leistung(st, id, plaetze[i])));
   },
@@ -195,14 +207,47 @@ const mgr = {
       st.fit[id] = klemme(mgr.fit(st, id) + (dabei ? -(ganz(3, 6) + Math.min(serie - 1, 6)) : ausbau.erholung(st)), 40, 100);
     }
   },
-  /** Bucht unser Spiel: Geld, Müdigkeit, Trainingseinheiten. */
+  /** Wer nicht spielt, obwohl er gut genug wäre, wird unzufrieden. */
+  stimmung(st, wir, die) {
+    const schwaechster = Math.min(...st.elf.map(id => mgr.staerke(st, id)));
+    for (const id of st.kader) {
+      if (eigene[id]) continue;
+      const l = mgr.laune(st, id), spielt = st.elf.includes(id), d = spielt ? 2.5 : mgr.verletzt(st, id) ? 0 : mgr.staerke(st, id) >= schwaechster ? -2.2 : -.6;
+      st.laune[id] = Math.round(klemme(l + d + (wir > die ? 1 : wir < die ? -1 : 0) + (65 - l) * .04, 0, 100) * 10) / 10;
+    }
+  },
+  /** Gespräch unter vier Augen: kostet eine Trainingseinheit und hebt die Laune, einmal je Spieltag. */
+  rede(st, id) {
+    if (!st.einheiten || eigene[id] || (st.geredet || {})[id] === transfer.woche(st)) return false;
+    (st.geredet ||= {})[id] = transfer.woche(st); st.einheiten--; st.laune[id] = Math.min(100, mgr.laune(st, id) + 18);
+    return true;
+  },
+  /** Gefahr, sich im nächsten Spiel zu verletzen: klein, aber unter 70 Fitness steigt sie schnell. */
+  risiko: (st, id) => .005 + Math.max(0, (70 - mgr.fit(st, id)) / 30) ** 2 * .1,
+  /** Nach dem Spiel: Verletzte erholen sich, neue kommen dazu und werden auf dem Platz ersetzt. Gibt die neuen zurück. */
+  verletzungen(st) {
+    for (const id in st.verletzt) if (!--st.verletzt[id]) delete st.verletzt[id];
+    const neu = st.elf.filter(id => Math.random() < mgr.risiko(st, id));
+    for (const id of neu) st.verletzt[id] = Math.random() < .2 ? ganz(4, 8) : ganz(1, 3);
+    return neu;
+  },
+  /** Ersetzt Verletzte in der Elf durch den besten gesunden Spieler für den Platz. */
+  ersetzeVerletzte(st) {
+    const pl = FORMATIONEN[st.formation].split(' ');
+    st.elf.forEach((id, i) => {
+      if (!mgr.verletzt(st, id)) return;
+      const ersatz = st.kader.filter(x => !st.elf.includes(x) && !mgr.verletzt(st, x)).sort((a, b) => mgr.leistung(st, b, pl[i]) - mgr.leistung(st, a, pl[i]))[0];
+      if (ersatz) st.elf[i] = ersatz;
+    });
+  },
+  /** Bucht unser Spiel: Geld, Müdigkeit, Laune, Verletzungen, Trainingseinheiten. */
   abrechnen(st, { h, g, a, b }, faktor = 1) {
     const heim = h === st.verein, wir = heim ? a : b, die = heim ? b : a;
-    const praemie = ((heim ? ausbau.eintritt(st) : .4) + (wir > die ? .9 : wir === die ? .3 : 0)) * faktor + ausbau.fanartikel(st);
+    const praemie = ((heim ? ausbau.eintritt(st) : .4) + (wir > die ? .9 : wir === die ? .3 : 0)) * faktor * mgr.stufengeld(st) + ausbau.fanartikel(st);
     st.geld += praemie; st.einheiten = Math.min(ausbau.einheitenMax(st), st.einheiten + ausbau.einheiten(st));
-    const ereignisse = statistik.buche(st, h, g, a, b);
-    mgr.ermuede(st);
-    return { ereignisse, h, g, a, b, heim, wir, die, praemie };
+    const ereignisse = statistik.buche(st, h, g, a, b, faktor !== 1), verletzte = mgr.verletzungen(st).map(id => [id, st.verletzt[id]]);
+    mgr.stimmung(st, wir, die); mgr.ermuede(st); mgr.ersetzeVerletzte(st);
+    return { ereignisse, verletzte, h, g, a, b, heim, wir, die, praemie };
   },
   /** Spielt den ganzen Spieltag und gibt unser Spiel zurück. */
   spieltag(st) {
@@ -213,9 +258,10 @@ const mgr = {
       if (h === st.verein || g === st.verein) unser = { h, g, a, b }; else statistik.buche(st, h, g, a, b);
       return [h, g, a, b];
     });
+    st.verlauf[st.tag] = [unser.a, unser.b];
     st.tag++;
-    const ergebnis = mgr.abrechnen(st, unser);
-    mgr.neuerMarkt(st);
+    const elf = [...st.elf], ergebnis = { ...mgr.abrechnen(st, unser), elf };
+    ligawelt.weiter(st); transfer.andere(st); mgr.neuerMarkt(st);
     return ergebnis;
   },
   sortiere: (st, tabelle) => Object.entries(tabelle).map(([id, z]) => ({ id, name: mgr.verein(st, id).name, wir: id === (st.verein || 'vfb'), ...z }))

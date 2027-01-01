@@ -6,7 +6,7 @@ const duell = {
   /** Spielstand eines Vereins als Kopie mit ausgeruhten Spielern; ohne Spielstand die Mannschaft vom Saisonstart. */
   stand(verein) {
     const da = standLesen(verein), st = da ? mgr.auffrischen(da) : mgr.neu(verein);
-    return { ...st, fit: {} };
+    return { ...st, fit: {}, laune: {}, verletzt: {} };
   },
   /** Alles, was ein Spiel braucht: elf = [Spielerkürzel oder Name, Stärke auf seinem Platz]. */
   mannschaft(st) {
@@ -70,7 +70,7 @@ spiele.duell = {
   start(buehne) {
     let stopp = null;
     const mein = speicher.lies('duell-code', { verein: null });             // { verein, code }: gilt, bis ein neuer gemacht wird
-    const auswahl = (gewaehlt, attr) => `<select ${attr}>${[...(standLesen('eigen') ? [{ id: 'eigen', name: standLesen('eigen').eigen.name }] : []), ...zurWahl()].map(v => `<option value="${v.id}" ${v.id === gewaehlt ? 'selected' : ''}>${sicher(v.name)}${standLesen(v.id) ? ' (dein Spielstand)' : ''}</option>`).join('')}</select>`;
+    const auswahl = (gewaehlt, attr) => `<select ${attr}>${[...(standLesen('eigen') ? [{ id: 'eigen', name: standLesen('eigen').eigen.name }] : []), ...zurWahl(), ...Object.values(vereine).filter(v => !LIGEN.bl1.vereine.includes(v.id) && standLesen(v.id))].map(v => `<option value="${v.id}" ${v.id === gewaehlt ? 'selected' : ''}>${sicher(v.name)}${standLesen(v.id) ? ' (dein Spielstand)' : ''}</option>`).join('')}</select>`;
     const kopf = m => `<div class="duellteam">${logo(m)}<div><b>${sicher(m.name)}</b><small>Stärke ${Math.round(m.elf.reduce((n, e) => n + e[1], 0) / 11)}</small></div></div>`;
     const knoepfe = (st, i) => `<div class="wahl">${Object.keys(FORMATIONEN).map(f => `<button data-form="${f}" data-wer="${i}" class="${f === st.formation ? 'an' : ''}">${f}</button>`).join('')}</div><div class="wahl">${Object.keys(TAKTIK).map(t => `<button data-taktik="${t}" data-wer="${i}" class="${t === st.taktik ? 'an' : ''}">${t}</button>`).join('')}</div>`;
     /** Formation oder Taktik umstellen; true, wenn etwas geändert wurde. */

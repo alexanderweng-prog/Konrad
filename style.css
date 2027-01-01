@@ -79,8 +79,9 @@ tr.wir td{background:var(--rot);color:#fff;font-weight:700;border-color:var(--ro
 /* Manager */
 .mg{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr;background:#fff}
 .reiter{display:flex;gap:4px;padding:8px 12px 0;border-bottom:4px solid var(--rot);align-items:end}
-.reiter button{height:44px;padding:0 15px;background:var(--beton);border-radius:5px 5px 0 0;font-weight:600}
+.reiter button{height:44px;padding:0 10px;background:var(--beton);border-radius:5px 5px 0 0;font-weight:600}
 .reiter button.an{background:var(--rot);color:#fff}
+.reiter button{flex:none}.reiter .anpfeifen{flex:0 1 auto}
 .reiter .k{margin-left:auto;margin-bottom:6px;border-radius:5px;background:var(--tinte);color:#fff;min-height:44px}
 .mgin{position:relative;overflow:auto;-webkit-overflow-scrolling:touch;padding:12px 16px}
 .elf{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;height:100%;min-height:430px}
@@ -100,6 +101,21 @@ tr.wir td{background:var(--rot);color:#fff;font-weight:700;border-color:var(--ro
 .reiter .anpfeifen{line-height:1.1;padding:5px 16px;text-align:left;background:var(--rot)}
 .anpfeifen small,.anpfeifen span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}.anpfeifen{min-width:0}
 #dialogbox .statistik{margin-bottom:16px}.praemien{display:grid;grid-template-columns:repeat(3,1fr);gap:3px 18px;margin-bottom:14px;font-size:16px}.praemien span{display:flex;justify-content:space-between;border-bottom:1px solid #d8dce2}
+.laune{width:22px;height:22px;flex:none}.verletzt{color:var(--rot)}.warnung{background:#fff3cf;border-left:6px solid var(--gelb);padding:8px 12px;margin:0 0 10px}
+.preis{display:grid;justify-items:end;gap:2px;font-weight:700;font-size:16px;white-space:nowrap}.marke{font-size:13px;font-weight:600;padding:1px 7px;border-radius:9px;background:#ffe1b8;color:#1b1d24}.marke.gruen{background:#c9efd2}.marke.grau{background:#dfe3e8}
+.zweispaltig{display:grid;grid-template-columns:1fr 1fr;column-gap:26px;align-items:start}.angebot .wahl button{background:#fff}.angebot{background:var(--beton);border-radius:6px;padding:2px 14px 12px;margin-bottom:14px}
+.suche{margin-top:10px;display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:10px;margin-bottom:12px}.mgin select,.suche input,.ligawahl select{height:48px;border:2px solid var(--tinte);border-radius:4px;background:#fff;color:var(--tinte);font:inherit;font-size:18px;padding:0 10px;width:100%;min-width:0;-webkit-user-select:text;user-select:text}
+.ligawahl{display:flex;align-items:center;gap:16px;margin-top:8px}.ligawahl select{width:260px;flex:none}
+.gebot{font-size:38px;font-weight:800;text-align:center;margin:6px 0}.regler input[type=range]{flex:1;height:44px;min-width:0;accent-color:var(--rot)}
+.liga tr.auf td:first-child{box-shadow:inset 6px 0 #2f9a4e}.liga tr.ab td:first-child{box-shadow:inset 6px 0 var(--rot)}.liga tr.vielleicht-auf td:first-child,.liga tr.vielleicht-ab td:first-child{box-shadow:inset 6px 0 var(--gelb)}
+.legende i{display:inline-block;width:13px;height:13px;margin:0 5px 0 10px;vertical-align:-1px;background:var(--gelb)}.legende i:first-child{margin-left:0}.legende .auf{background:#2f9a4e}.legende .ab{background:var(--rot)}
+.wechselliste{max-height:52vh;overflow:auto;-webkit-overflow-scrolling:touch}.wirtext{background:var(--rot);color:#fff;padding:0 5px;border-radius:3px}
+.vskopf{display:flex;justify-content:center;align-items:center;gap:22px;margin:2px 0 10px}.vskopf div{display:flex;align-items:center;gap:12px;font-size:22px;flex:1}.vskopf div:first-child{flex-direction:row-reverse}.vskopf img,.vskopf svg{width:50px;height:56px;object-fit:contain}
+.vsfeld{position:relative;height:330px;border:3px solid #fff;outline:3px solid #2a7f47;background:linear-gradient(90deg,transparent calc(50% - 1.5px),#fff 0 calc(50% + 1.5px),transparent 0),repeating-linear-gradient(90deg,#2f8a4e 0 10%,#2a7f47 10% 20%);margin:0 3px 14px}
+.vsp{position:absolute;transform:translate(-50%,-50%);width:92px;text-align:center;color:#fff;font-size:13px;font-weight:600;line-height:1.1}.vsp i{display:block;width:36px;height:36px;margin:0 auto 1px;border:2px solid #fff;border-radius:50%;overflow:hidden;background:#fff}.vsp em{position:absolute;left:56%;top:20px;min-width:24px;background:#22703c;border-radius:8px;font-style:normal;font-weight:800;font-size:14px;line-height:18px}.vsp span{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.vergleich{display:grid;grid-template-columns:38px 1fr 84px 1fr 38px;align-items:center;gap:10px;margin:5px 0;font-size:19px}.vergleich em{font-style:normal;text-align:center;font-size:16px}.vergleich span{height:16px;background:var(--beton);border-radius:8px;overflow:hidden;display:flex}.vergleich span:first-of-type{justify-content:flex-end}.vergleich i{background:#a3abb7}.vergleich .vorn i{background:#2f9a4e}.vergleich b:last-child{text-align:right}
+.chance{display:flex;height:32px;margin-top:12px;border-radius:5px;overflow:hidden;color:#fff;font-weight:700;text-align:center;line-height:32px}.chance i{font-style:normal;background:#1b1d24;min-width:42px}.chance i:nth-child(2){background:#7b828d}.chance i:last-child{background:#1c4fb7}.chancentext{display:flex;justify-content:space-between;margin-top:4px}
+.vsknoepfe{margin:0 0 10px}.spielliste{display:grid;grid-template-columns:1fr 1fr;column-gap:26px}.partie.euro{background:#e4ecff}
 .kaertchen{display:inline-block;width:12px;height:17px;border-radius:2px;background:var(--gelb);outline:1px solid #0003;margin:0 5px 0 4px;vertical-align:-3px}.kaertchen.rot{background:var(--rot)}
 .reihe .s{white-space:nowrap}
 .rang{width:28px;text-align:right;color:var(--grau)}.reihe.wir{background:#ffe1e4}
@@ -357,3 +373,4 @@ button.stk.an{outline:5px solid var(--rot)}
 .radio iframe{flex:1;min-width:0;height:100px;border:0}
 @media (max-width:760px){.radio{display:block;padding-left:12px}.radio p{margin:8px 0 0}.radio iframe{width:100%}}
 @media (max-width:760px){.vereinswahl{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:760px){.zweispaltig,.spielliste,.suche{grid-template-columns:1fr}.reiter{overflow-x:auto}.ligawahl{display:block}.vsp span{display:none}.vsp{width:40px}.vsfeld{height:280px}.vskopf div{font-size:16px;gap:6px}}
