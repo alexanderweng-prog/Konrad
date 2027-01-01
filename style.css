@@ -77,7 +77,7 @@ tr.wir td{background:var(--rot);color:#fff;font-weight:700;border-color:var(--ro
 
 #buehne .kachel canvas{left:0;top:0;transform:none}
 /* Manager */
-.mg{position:absolute;inset:0;display:grid;grid-template-rows:auto 1fr;background:#fff}
+.mg{position:absolute;inset:0;display:grid;grid-template:auto 1fr / minmax(0,1fr);background:#fff}
 .reiter{display:flex;gap:4px;padding:8px 12px 0;border-bottom:4px solid var(--rot);align-items:end}
 .reiter button{height:44px;padding:0 10px;background:var(--beton);border-radius:5px 5px 0 0;font-weight:600}
 .reiter button.an{background:var(--rot);color:#fff}
